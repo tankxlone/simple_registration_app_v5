@@ -735,6 +735,12 @@ p {
   border-left: 3px solid var(--primary-blue);
 }
 
+.notification-item.read {
+  background-color: var(--gray-50);
+  border-left: 3px solid var(--gray-300);
+  opacity: 0.8;
+}
+
 /* Dropdown Menu Styles */
 .dropdown-menu {
   border: 1px solid var(--gray-200);
@@ -896,6 +902,12 @@ p {
 .notification-item.unread {
   background-color: var(--primary-blue-light);
   border-left: 3px solid var(--primary-blue);
+}
+
+.notification-item.read {
+  background-color: var(--gray-50);
+  border-left: 3px solid var(--gray-300);
+  opacity: 0.8;
 }
 
 .notification-message {

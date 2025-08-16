@@ -502,19 +502,28 @@
             "block";
 
           // Update user info
-          document.getElementById("user-avatar-initial").textContent = user.name ? user.name[0].toUpperCase() : 'U';
-          document.getElementById("user-name").textContent = user.name || 'User';
+          document.getElementById("user-avatar-initial").textContent = user.name
+            ? user.name[0].toUpperCase()
+            : "U";
+          document.getElementById("user-name").textContent =
+            user.name || "User";
 
           // Check if user has submitted feedback and hide/show submit button
-          const submitFeedbackSection = document.getElementById("submit-feedback-section");
+          const submitFeedbackSection = document.getElementById(
+            "submit-feedback-section"
+          );
           if (submitFeedbackSection) {
             // Check if user has submitted feedback
             if (user.has_submitted_feedback) {
               submitFeedbackSection.style.display = "none";
-              console.log("   📝 User has submitted feedback, hiding submit button");
+              console.log(
+                "   📝 User has submitted feedback, hiding submit button"
+              );
             } else {
               submitFeedbackSection.style.display = "block";
-              console.log("   📝 User has not submitted feedback, showing submit button");
+              console.log(
+                "   📝 User has not submitted feedback, showing submit button"
+              );
             }
           }
 
