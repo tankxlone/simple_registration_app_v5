@@ -111,9 +111,42 @@
         position: relative;
         z-index: 2;
       }
+
+      /* Navbar button spacing fixes */
+      .navbar-nav .nav-item {
+        margin-right: 0.5rem;
+      }
+
+      .navbar-nav .nav-item:last-child {
+        margin-right: 0;
+      }
+
+      /* Ensure proper spacing between login/register buttons */
+      #login-button-container {
+        margin-right: 0.75rem !important;
+      }
+
+      #register-button-container {
+        margin-left: 0.25rem;
+      }
+
+      /* Footer positioning fixes */
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      main {
+        flex: 1 0 auto;
+      }
+
+      footer {
+        flex-shrink: 0;
+      }
     </style>
   </head>
-  <body>
+  <body class="d-flex flex-column min-vh-100">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg sticky-top">
       <div class="container">
@@ -178,7 +211,7 @@
           </ul>
 
           <!-- Right Side Navigation -->
-          <ul class="navbar-nav">
+          <ul class="navbar-nav ms-auto">
             <!-- Notification Dropdown (Hidden by default, shown via JavaScript) -->
             <div
               class="navbar-nav me-3"
@@ -188,10 +221,10 @@
               {% include 'components/notification_dropdown.html' %}
             </div>
 
-            <!-- User Menu (Hidden by default, shown via JavaScript) -->
+            <!-- User Dropdown (Hidden by default, shown via JavaScript) -->
             <li
               class="nav-item dropdown"
-              id="user-menu-container"
+              id="user-dropdown"
               style="display: none"
             >
               <a
@@ -199,18 +232,24 @@
                 href="#"
                 role="button"
                 data-bs-toggle="dropdown"
+                aria-expanded="false"
               >
-                <div class="avatar-circle me-2">
-                  <span class="avatar-initial" id="user-avatar-initial">U</span>
-                </div>
-                <span class="d-none d-md-inline" id="user-name">User</span>
+                <img
+                  src="{{ url_for('static', filename='bisag_logo.png') }}"
+                  alt="User Avatar"
+                  class="rounded-circle me-2"
+                  width="32"
+                  height="32"
+                />
+                <span id="user-name">User</span>
               </a>
+
               <ul class="dropdown-menu dropdown-menu-end">
-                <!-- User Profile Section -->
+                <!-- User Info Section -->
                 <li>
-                  <h6 class="dropdown-header">
-                    <i class="bi bi-person-circle me-2"></i>Profile
-                  </h6>
+                  <div class="dropdown-header">
+                    <i class="bi bi-person-circle me-2"></i>User Profile
+                  </div>
                 </li>
                 <li>
                   <a
@@ -225,12 +264,12 @@
                     class="dropdown-item"
                     href="{{ url_for('feedback.my_feedback') }}"
                   >
-                    <i class="bi bi-chat-dots me-2"></i>My Feedback
+                    <i class="bi bi-chat-square-text me-2"></i>My Feedback
                   </a>
                 </li>
 
                 <!-- Admin Section (Hidden by default, shown via JavaScript) -->
-                <li id="admin-section" style="display: none !important">
+                <li id="admin-section">
                   <hr class="dropdown-divider" />
                   <h6 class="dropdown-header">
                     <i class="bi bi-shield-check me-2"></i>Admin Panel
@@ -330,7 +369,7 @@
             </li>
 
             <!-- Login/Register Buttons (Shown by default, hidden via JavaScript) -->
-            <li class="nav-item" id="login-button-container">
+            <li class="nav-item me-2" id="login-button-container">
               <a class="nav-link" href="{{ url_for('auth.login') }}">
                 <i class="bi bi-box-arrow-in-right me-1"></i>Login
               </a>
@@ -346,7 +385,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="container my-5" role="main">
+    <main class="container my-5 flex-grow-1" role="main">
       <!-- Flash Messages -->
       <div id="flash-messages"></div>
 
@@ -356,7 +395,7 @@
 
     <!-- Footer -->
     <footer
-      class="py-5 mt-5"
+      class="py-5 mt-auto"
       style="
         background-color: var(--gray-100);
         border-top: 1px solid var(--gray-200);
@@ -478,9 +517,16 @@
               console.log(
                 "⚠️ User needs to submit first feedback, redirecting...",
               );
-              // Redirect to feedback submission page
-              window.location.href = "/feedback/submit";
-              return;
+              
+              // Check if user is already on the feedback submit page to prevent redirect loop
+              const currentPath = window.location.pathname;
+              if (currentPath === '/feedback/submit') {
+                console.log("✅ User is already on feedback submit page, not redirecting");
+              } else {
+                // Redirect to feedback submission page
+                window.location.href = "/feedback/submit";
+                return;
+              }
             }
 
             // Update navbar for authenticated user
@@ -566,13 +612,13 @@
             "none";
 
           // Show user menu
-          document.getElementById("user-menu-container").style.display =
-            "block";
+          document.getElementById("user-dropdown").style.display = "block";
 
           // Update user info
-          document.getElementById("user-avatar-initial").textContent = user.name
-            ? user.name[0].toUpperCase()
-            : "U";
+          const userAvatar = document.querySelector("#user-dropdown img");
+          if (userAvatar) {
+            userAvatar.src = user.avatar_url || "/static/default_avatar.png";
+          }
           document.getElementById("user-name").textContent =
             user.name || "User";
 
@@ -640,7 +686,7 @@
             "block";
 
           // Hide user menu
-          document.getElementById("user-menu-container").style.display = "none";
+          document.getElementById("user-dropdown").style.display = "none";
 
           // Hide admin section and links
           const adminSection = document.getElementById("admin-section");
