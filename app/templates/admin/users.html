@@ -63,6 +63,8 @@ block content %}
                   <th>Email</th>
                   <th>Role</th>
                   <th>Status</th>
+                  <th>Approval</th>
+                  <th>First Feedback</th>
                   <th>Joined</th>
                   <th>Actions</th>
                 </tr>
@@ -215,7 +217,7 @@ block content %}
     if (users.length === 0) {
       tbody.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center text-muted">
+                <td colspan="8" class="text-center text-muted">
                     No users found
                 </td>
             </tr>
@@ -253,6 +255,34 @@ block content %}
                     ${user.is_active ? "Active" : "Inactive"}
                 </span>
             </td>
+            <td>
+                <span class="badge bg-${
+                  user.approval_status === "approved"
+                    ? "success"
+                    : user.approval_status === "rejected"
+                    ? "danger"
+                    : "warning"
+                }">
+                    ${
+                      user.approval_status === "approved"
+                        ? "Approved"
+                        : user.approval_status === "rejected"
+                        ? "Rejected"
+                        : "Pending"
+                    }
+                </span>
+            </td>
+            <td>
+                <span class="badge bg-${
+                  user.has_submitted_first_feedback ? "success" : "secondary"
+                }">
+                    ${
+                      user.has_submitted_first_feedback
+                        ? "Submitted"
+                        : "Pending"
+                    }
+                </span>
+            </td>
             <td>${new Date(user.created_at).toLocaleDateString()}</td>
             <td>
                 <div class="btn-group" role="group">
@@ -275,6 +305,18 @@ block content %}
                     }', '${user.role}')" title="Change User Role">
                         <i class="bi bi-shield"></i>
                     </button>
+                    ${
+                      user.approval_status === "pending"
+                        ? `
+                        <button class="btn btn-outline-success btn-sm" onclick="approveUser('${user.id}')" title="Approve User">
+                            <i class="bi bi-check-circle"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="rejectUser('${user.id}')" title="Reject User">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    `
+                        : ""
+                    }
                 </div>
             </td>
         </tr>
@@ -578,6 +620,62 @@ block content %}
       );
     } finally {
       App.hideLoading();
+    }
+  }
+
+  async function approveUser(userId) {
+    try {
+      // Confirm the action
+      if (!confirm("Are you sure you want to approve this user?")) {
+        return;
+      }
+
+      const response = await fetch(`/admin/users/${userId}/approve`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        App.showFlashMessage("User approved successfully!", "success");
+        loadUsers(currentPage);
+      } else {
+        const data = await response.json();
+        App.showFlashMessage(data.error || "Failed to approve user", "danger");
+      }
+    } catch (error) {
+      console.error("Failed to approve user:", error);
+      App.showFlashMessage("An error occurred while approving user", "danger");
+    }
+  }
+
+  async function rejectUser(userId) {
+    try {
+      // Confirm the action
+      if (!confirm("Are you sure you want to reject this user?")) {
+        return;
+      }
+
+      const response = await fetch(`/admin/users/${userId}/reject`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        App.showFlashMessage("User rejected successfully!", "success");
+        loadUsers(currentPage);
+      } else {
+        const data = await response.json();
+        App.showFlashMessage(data.error || "Failed to reject user", "danger");
+      }
+    } catch (error) {
+      console.error("Failed to reject user:", error);
+      App.showFlashMessage("An error occurred while rejecting user", "danger");
     }
   }
 </script>
