@@ -824,6 +824,10 @@
             // Show toast notification
             console.log("   Showing toast notification...");
             showToastNotification(data.message, data.type);
+            
+            // Reload notifications in bell dropdown to show the new one
+            console.log("   🔄 Reloading notifications in bell dropdown...");
+            loadNotifications();
           });
 
           socket.on("connection_status", (data) => {
