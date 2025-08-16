@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Feedback Management System{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <!-- Inter Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Custom CSS -->
+    <link
+      href="{{ url_for('static', filename='css/style.css') }}"
+      rel="stylesheet"
+    />
+
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+      <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">
+          <i class="bi bi-chat-square-heart-fill me-2"></i>
+          FeedbackHub
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Items -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('main.index') }}">
+                <i class="bi bi-house me-1"></i>Home
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('main.about') }}">
+                <i class="bi bi-info-circle me-1"></i>About
+              </a>
+            </li>
+            
+            <!-- Admin Links (Hidden by default, shown via JavaScript) -->
+            <li class="nav-item" id="admin-dashboard-link" style="display: none">
+              <a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </a>
+            </li>
+            <li class="nav-item" id="admin-notifications-link" style="display: none">
+              <a
+                class="nav-link"
+                href="{{ url_for('admin.manage_notifications_page') }}"
+              >
+                <i class="bi bi-bell me-1"></i>Notifications
+              </a>
+            </li>
+          </ul>
+
+          <!-- Right Side Navigation -->
+          <ul class="navbar-nav">
+            <!-- Notification Dropdown (Hidden by default, shown via JavaScript) -->
+            <div
+              class="navbar-nav me-3"
+              id="notification-dropdown-container"
+              style="display: none"
+            >
+              {% include 'components/notification_dropdown.html' %}
+            </div>
+
+            <!-- User Menu (Hidden by default, shown via JavaScript) -->
+            <li class="nav-item dropdown" id="user-menu-container" style="display: none">
+              <a
+                class="nav-link dropdown-toggle d-flex align-items-center"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <div class="avatar-circle me-2">
+                  <span class="avatar-initial" id="user-avatar-initial">U</span>
+                </div>
+                <span class="d-none d-md-inline" id="user-name">User</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <!-- User Profile Section -->
+                <li>
+                  <h6 class="dropdown-header">
+                    <i class="bi bi-person-circle me-2"></i>Profile
+                  </h6>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('profile.profile') }}"
+                  >
+                    <i class="bi bi-person me-2"></i>My Profile
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('feedback.my_feedback') }}"
+                  >
+                    <i class="bi bi-chat-dots me-2"></i>My Feedback
+                  </a>
+                </li>
+                
+                <!-- Admin Section (Hidden by default, shown via JavaScript) -->
+                <li id="admin-section" style="display: none">
+                  <hr class="dropdown-divider">
+                  <h6 class="dropdown-header">
+                    <i class="bi bi-shield-check me-2"></i>Admin Panel
+                  </h6>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.admin_dashboard') }}"
+                    >
+                      <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_users_page') }}"
+                    >
+                      <i class="bi bi-people me-2"></i>Manage Users
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_feedback_page') }}"
+                    >
+                      <i class="bi bi-chat-square-text me-2"></i>Manage Feedback
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_notifications_page') }}"
+                    >
+                      <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.export_feedback_csv') }}"
+                    >
+                      <i class="bi bi-download me-2"></i>Export Data
+                    </a>
+                  </li>
+                </li>
+                
+                <!-- Quick Actions Section -->
+                <li>
+                  <hr class="dropdown-divider">
+                  <h6 class="dropdown-header">
+                    <i class="bi bi-lightning me-2"></i>Quick Actions
+                  </h6>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('feedback.submit_feedback') }}"
+                  >
+                    <i class="bi bi-plus-circle me-2"></i>Submit Feedback
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('main.dashboard') }}"
+                  >
+                    <i class="bi bi-house me-2"></i>Go to Dashboard
+                  </a>
+                </li>
+                
+                <!-- Account Section -->
+                <li>
+                  <hr class="dropdown-divider">
+                  <h6 class="dropdown-header">
+                    <i class="bi bi-gear me-2"></i>Account
+                  </h6>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('auth.recovery') }}"
+                  >
+                    <i class="bi bi-key me-2"></i>Recovery Codes
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item text-danger"
+                    href="{{ url_for('auth.logout') }}"
+                  >
+                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <!-- Login/Register Buttons (Shown by default, hidden via JavaScript) -->
+            <li class="nav-item" id="login-button-container">
+              <a class="nav-link" href="{{ url_for('auth.login') }}">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+              </a>
+            </li>
+            <li class="nav-item" id="register-button-container">
+              <a class="btn btn-primary" href="{{ url_for('auth.register') }}">
+                <i class="bi bi-person-plus me-1"></i>Sign Up
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-5" role="main">
+      <!-- Flash Messages -->
+      <div id="flash-messages"></div>
+
+      <!-- Page Content -->
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="py-5 mt-5"
+      style="
+        background-color: var(--gray-100);
+        border-top: 1px solid var(--gray-200);
+      "
+    >
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-0 text-muted">
+              &copy; 2025 FeedbackHub. All rights reserved.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <p class="mb-0">
+              <a
+                href="{{ url_for('main.about') }}"
+                class="text-decoration-none text-muted me-3"
+                >About</a
+              >
+              <a href="#" class="text-decoration-none text-muted me-3"
+                >Privacy</a
+              >
+              <a href="#" class="text-decoration-none text-muted">Terms</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Socket.IO Client -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+      // Global Socket.IO instance
+      let socket = null;
+
+      // Test if scripts are loading
+      console.log("Base template script loaded");
+      console.log("App available:", typeof App);
+      console.log("Auth available:", typeof Auth);
+
+      // Initialize app when DOM is loaded
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM loaded, initializing apps...");
+
+        // Initialize App first
+        if (typeof App !== "undefined") {
+          console.log("Initializing App...");
+          App.init();
+        } else {
+          console.log("App not found!");
+        }
+
+        // Initialize Auth after a short delay to ensure everything is loaded
+        setTimeout(() => {
+          console.log("Timeout reached, checking Auth...");
+
+          if (typeof Auth !== "undefined") {
+            console.log("Initializing Auth...");
+            Auth.init();
+          } else {
+            console.log("Auth not found! Check if auth.js is loaded properly.");
+            console.log(
+              "Available global objects:",
+              Object.keys(window).filter(
+                (key) => key.includes("Auth") || key.includes("App")
+              )
+            );
+          }
+
+          // Check authentication state and update navbar
+          checkAuthenticationState();
+        }, 200);
+      });
+
+      // Global flag to prevent duplicate authentication checks
+      let authCheckInProgress = false;
+      let authCheckCompleted = false;
+
+      // Make flags globally accessible
+      window.authCheckInProgress = authCheckInProgress;
+      window.authCheckCompleted = authCheckCompleted;
+
+      // Check authentication state on page load
+      async function checkAuthenticationState() {
+        // Prevent duplicate calls
+        if (authCheckInProgress || authCheckCompleted) {
+          console.log("Auth check already in progress or completed, skipping...");
+          return;
+        }
+
+        authCheckInProgress = true;
+        
+        try {
+          console.log("=== Checking authentication state ===");
+          const response = await fetch("/auth/me", {
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            console.log("✅ User authenticated:", data.user.name);
+            
+            // Update navbar for authenticated user
+            updateNavbarForAuth(data);
+            
+            // Initialize notification system if user is admin
+            if (data.user.role === "admin") {
+              initNotificationSystem();
+            }
+            
+            // Mark auth check as completed
+            authCheckCompleted = true;
+          } else {
+            console.log("❌ User not authenticated, status:", response.status);
+            // Update navbar for unauthenticated user
+            updateNavbarForAuth(null);
+            authCheckCompleted = true;
+          }
+        } catch (error) {
+          console.error("❌ Failed to check authentication state:", error);
+          // Update navbar for unauthenticated user on error
+          updateNavbarForAuth(null);
+          authCheckCompleted = true;
+        } finally {
+          authCheckInProgress = false;
+        }
+      }
+
+      // Notification System Functions
+      function initNotificationSystem() {
+        console.log("=== Initializing notification system ===");
+        
+        // Check if notification dropdown container exists
+        const container = document.getElementById("notification-dropdown-container");
+        if (!container) {
+          console.error("❌ Notification dropdown container not found!");
+          return;
+        }
+        console.log("✅ Notification dropdown container found");
+        
+        // Show notification dropdown
+        showNotificationDropdown();
+        
+        // Load notification count
+        console.log("🔄 Loading notification count...");
+        loadNotificationCount();
+        
+        // Load notifications
+        console.log("🔄 Loading notifications...");
+        loadNotifications();
+        
+        // Start real-time updates
+        console.log("🔄 Starting real-time updates...");
+        startBellTimeUpdates();
+        
+        console.log("✅ Notification system initialized successfully");
+      }
+
+      // Update navbar based on authentication state
+      function updateNavbarForAuth(userData) {
+        if (userData && userData.user) {
+          const user = userData.user;
+          
+          // Hide login/register buttons
+          document.getElementById("login-button-container").style.display = "none";
+          document.getElementById("register-button-container").style.display = "none";
+          
+          // Show user menu
+          document.getElementById("user-menu-container").style.display = "block";
+          
+          // Update user info
+          document.getElementById("user-avatar-initial").textContent = user.name ? user.name[0].toUpperCase() : 'U';
+          document.getElementById("user-name").textContent = user.name || 'User';
+          
+          // Show admin section and links if user is admin
+          if (user.role === 'admin') {
+            document.getElementById("admin-dashboard-link").style.display = "block";
+            document.getElementById("admin-notifications-link").style.display = "block";
+            document.getElementById("admin-section").style.display = "block";
+          } else {
+            document.getElementById("admin-dashboard-link").style.display = "none";
+            document.getElementById("admin-notifications-link").style.display = "none";
+            document.getElementById("admin-section").style.display = "none";
+          }
+        } else {
+          // Show login/register buttons
+          document.getElementById("login-button-container").style.display = "block";
+          document.getElementById("register-button-container").style.display = "block";
+          
+          // Hide user menu
+          document.getElementById("user-menu-container").style.display = "none";
+          
+          // Hide admin section and links
+          document.getElementById("admin-dashboard-link").style.display = "none";
+          document.getElementById("admin-notifications-link").style.display = "none";
+          document.getElementById("admin-section").style.display = "none";
+        }
+      }
+
+      async function checkUserRoleAndShowNotifications() {
+        try {
+          console.log("Checking user role for notifications...");
+          const response = await fetch("/auth/me", {
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            console.log("User data:", data);
+            
+            // Update navbar based on authentication state
+            updateNavbarForAuth(data);
+            
+            if (data.user && data.user.role === "admin") {
+              console.log("User is admin, showing notification dropdown");
+              showNotificationDropdown();
+              loadNotificationCount();
+              loadNotifications();
+              initializeSocketIO();
+              startBellTimeUpdates(); // Start real-time updates for notification bell
+              // Store admin status to prevent interference
+              window.isAdminUser = true;
+              // Show admin links
+              document.getElementById("admin-dashboard-link").style.display = "block";
+              document.getElementById("admin-notifications-link").style.display = "block";
+            } else {
+              console.log("User is not admin, hiding notification dropdown");
+              hideNotificationDropdown();
+              window.isAdminUser = false;
+              // Hide admin links
+              document.getElementById("admin-dashboard-link").style.display = "none";
+              document.getElementById("admin-notifications-link").style.display = "none";
+            }
+          } else {
+            console.log("Failed to get user data, status:", response.status);
+            // Update navbar to show login/register buttons
+            updateNavbarForAuth(null);
+          }
+        } catch (error) {
+          console.error("Failed to check user role:", error);
+          hideNotificationDropdown();
+          // Hide admin links on error
+          document.getElementById("admin-dashboard-link").style.display = "none";
+          document.getElementById("admin-notifications-link").style.display = "none";
+          // Update navbar to show login/register buttons
+          updateNavbarForAuth(null);
+        }
+      }
+
+      function showNotificationDropdown() {
+        console.log("=== Showing notification dropdown ===");
+        const container = document.getElementById(
+          "notification-dropdown-container"
+        );
+        if (container) {
+          container.style.display = "block";
+          console.log("✅ Notification dropdown shown");
+          
+          // Also check if the notification bell is visible
+          const notificationBell = document.getElementById("notification-toggle");
+          if (notificationBell) {
+            console.log("✅ Notification bell found and visible");
+          } else {
+            console.error("❌ Notification bell not found!");
+          }
+        } else {
+          console.error("❌ Notification dropdown container not found!");
+        }
+      }
+
+      function hideNotificationDropdown() {
+        // Don't hide if user is admin
+        if (window.isAdminUser) {
+          console.log("Not hiding notification dropdown - user is admin");
+          return;
+        }
+
+        const container = document.getElementById(
+          "notification-dropdown-container"
+        );
+        if (container) {
+          container.style.display = "none";
+          console.log("Notification dropdown hidden");
+        }
+      }
+
+      async function loadNotificationCount() {
+        try {
+          const response = await fetch("/admin/api/notifications/stats", {
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            updateNotificationBadge(data.unread_count);
+          }
+        } catch (error) {
+          console.error("Failed to load notification count:", error);
+        }
+      }
+
+      function updateNotificationBadge(count) {
+        const badge = document.getElementById("notification-badge");
+        if (badge) {
+          if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = "inline";
+          } else {
+            badge.style.display = "none";
+          }
+          console.log(`Notification badge updated: ${count}`);
+        }
+      }
+
+      async function loadNotifications() {
+        console.log("=== Loading notifications ===");
+        try {
+          const response = await fetch("/admin/api/notifications?per_page=10", {
+            credentials: "include",
+          });
+
+          console.log("📡 API Response status:", response.status);
+          
+          if (response.ok) {
+            const data = await response.json();
+            console.log("📊 Notifications data:", data);
+            console.log("📝 Notifications count:", data.notifications ? data.notifications.length : 'undefined');
+            console.log("🔢 Unread count:", data.unread_count);
+            
+            displayNotifications(data.notifications);
+            updateNotificationBadge(data.unread_count);
+          } else {
+            console.error("❌ Failed to load notifications. Status:", response.status);
+            const errorData = await response.json().catch(() => ({}));
+            console.error("❌ Error data:", errorData);
+          }
+        } catch (error) {
+          console.error("❌ Failed to load notifications:", error);
+        }
+      }
+
+      function displayNotifications(notifications) {
+        const container = document.getElementById("notifications-list");
+        if (!container) {
+          console.error("Notification container not found!");
+          return;
+        }
+
+        if (!notifications || notifications.length === 0) {
+          container.innerHTML = `
+                    <div class="text-center text-muted py-3">
+                        <i class="bi bi-bell-slash fs-4"></i>
+                        <p class="mb-0">No notifications</p>
+                    </div>
+                `;
+          return;
+        }
+
+        let html = "";
+        notifications.forEach((notification) => {
+          const unreadClass = notification.is_read ? "" : "unread";
+          const timestamp =
+            notification.created_at_relative ||
+            notification.created_at ||
+            "Unknown time";
+          const typeLabel = getNotificationTypeLabel(notification.type);
+
+          html += `
+                    <div class="notification-item ${unreadClass}" onclick="markNotificationRead('${
+            notification.id
+          }')">
+                        <div class="notification-message">
+                            <span class="badge bg-${getNotificationColor(
+                              notification.type
+                            )} me-2" style="font-size: 0.7em;">
+                                <i class="bi ${getNotificationIcon(
+                                  notification.type
+                                )}"></i>
+                            </span>
+                            ${notification.message}
+                        </div>
+                        <div class="notification-meta">
+                            <span class="notification-type ${
+                              notification.type
+                            }">${typeLabel}</span>
+                            <span class="notification-bell-time" data-timestamp="${
+                              notification.created_at
+                            }">${timestamp}</span>
+                        </div>
+                    </div>
+                `;
+        });
+
+        container.innerHTML = html;
+        console.log(`Displayed ${notifications.length} notifications`);
+      }
+
+      function getNotificationTypeLabel(type) {
+        const labels = {
+          registration: "Registration",
+          login: "Login",
+          feedback_submission: "Feedback",
+          profile_update: "Profile",
+          password_change: "Password",
+          account_deactivation: "Account",
+          info: "Info",
+        };
+        return labels[type] || type;
+      }
+
+      function getNotificationColor(type) {
+        const colors = {
+          registration: "success",
+          login: "info",
+          feedback_submission: "warning",
+          profile_update: "primary",
+          password_change: "danger",
+          account_deactivation: "danger",
+          info: "secondary",
+        };
+        return colors[type] || "secondary";
+      }
+
+      function getNotificationIcon(type) {
+        const icons = {
+          registration: "bi-person-plus",
+          login: "bi-box-arrow-in-right",
+          feedback_submission: "bi-chat-dots",
+          profile_update: "bi-person-gear",
+          password_change: "bi-key",
+          account_deactivation: "bi-person-x",
+          info: "bi-info-circle",
+        };
+        return icons[type] || "bi-bell";
+      }
+
+      // Make functions globally available for other templates
+      window.getNotificationTypeLabel = getNotificationTypeLabel;
+      window.getNotificationColor = getNotificationColor;
+      window.getNotificationIcon = getNotificationIcon;
+      window.markNotificationRead = markNotificationRead;
+
+      async function markNotificationRead(notificationId) {
+        try {
+          const response = await fetch(
+            `/admin/api/notifications/${notificationId}/mark-read`,
+            {
+              method: "POST",
+              credentials: "include",
+            }
+          );
+
+          if (response.ok) {
+            // Reload notifications to update the display
+            loadNotifications();
+            loadNotificationCount();
+          }
+        } catch (error) {
+          console.error("Failed to mark notification as read:", error);
+        }
+      }
+
+      async function markAllNotificationsRead() {
+        try {
+          const response = await fetch(
+            "/admin/api/notifications/mark-all-read",
+            {
+              method: "POST",
+              credentials: "include",
+            }
+          );
+
+          if (response.ok) {
+            // Reload notifications to update the display
+            loadNotifications();
+            loadNotificationCount();
+          }
+        } catch (error) {
+          console.error("Failed to mark all notifications as read:", error);
+        }
+      }
+
+      function updateBellTimestamps() {
+        const timeElements = document.querySelectorAll(
+          ".notification-bell-time"
+        );
+        timeElements.forEach((element) => {
+          const timestamp = element.getAttribute("data-timestamp");
+          if (timestamp) {
+            element.textContent = getRelativeTime(timestamp);
+          }
+        });
+      }
+
+      function startBellTimeUpdates() {
+        // Update timestamps every minute
+        setInterval(updateBellTimestamps, 60000);
+      }
+
+      function getRelativeTime(timestamp) {
+        const now = new Date();
+        const date = new Date(timestamp);
+        const diffInSeconds = Math.floor((now - date) / 1000);
+
+        if (diffInSeconds < 60) return "Just now";
+        if (diffInSeconds < 3600)
+          return `${Math.floor(diffInSeconds / 60)}m ago`;
+        if (diffInSeconds < 86400)
+          return `${Math.floor(diffInSeconds / 3600)}h ago`;
+        if (diffInSeconds < 2592000)
+          return `${Math.floor(diffInSeconds / 86400)}d ago`;
+        return date.toLocaleDateString();
+      }
+
+      function initializeSocketIO() {
+        try {
+          console.log("🔌 Initializing Socket.IO connection...");
+          socket = io();
+
+          socket.on("connect", () => {
+            console.log("✅ Connected to Socket.IO server");
+            console.log("   Socket ID:", socket.id);
+            console.log("   Joining admin room...");
+            socket.emit("join_admin_room");
+          });
+
+          socket.on("disconnect", () => {
+            console.log("❌ Disconnected from Socket.IO server");
+          });
+
+          socket.on("new_notification", (data) => {
+            console.log("🔔 New notification received via WebSocket:", data);
+            // Update notification count
+            if (data.unread_count !== undefined) {
+              updateNotificationBadge(data.unread_count);
+            }
+            // Show toast notification
+            console.log("   Showing toast notification...");
+            showToastNotification(data.message, "info");
+          });
+
+          socket.on("connection_status", (data) => {
+            console.log("📡 Connection status:", data);
+          });
+
+          socket.on("room_joined", (data) => {
+            console.log("🚪 Room joined:", data);
+            if (data.success) {
+              console.log("   ✅ Successfully joined admin room");
+            } else {
+              console.log("   ❌ Failed to join admin room");
+            }
+          });
+        } catch (error) {
+          console.error("Failed to initialize Socket.IO:", error);
+        }
+      }
+
+      function showToastNotification(message, type) {
+        console.log("🍞 Creating toast notification:", { message, type });
+
+        // Create a simple toast notification
+        const toast = document.createElement("div");
+        toast.className = `alert alert-${
+          type === "error" ? "danger" : type
+        } alert-dismissible fade show position-fixed`;
+        toast.style.cssText =
+          "top: 20px; right: 20px; z-index: 9999; min-width: 300px;";
+        toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+        document.body.appendChild(toast);
+        console.log("   ✅ Toast notification created and added to DOM");
+
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+            console.log("   🗑️ Toast notification auto-removed");
+          }
+        }, 5000);
+      }
+
+      // Make functions globally available
+      window.loadNotifications = loadNotifications;
+      window.loadNotificationCount = loadNotificationCount;
+      window.markNotificationRead = markNotificationRead;
+      window.markAllNotificationsRead = markAllNotificationsRead;
+    </script>
+  </body>
+</html>

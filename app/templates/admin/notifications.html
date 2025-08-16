@@ -1,0 +1,704 @@
+{% extends "base.html" %} {% block title %}Manage Notifications - Admin
+Dashboard{% endblock %} {% block content %}
+<div class="container-fluid">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card bg-warning text-dark">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h1 class="h3 mb-2">
+                <i class="bi bi-bell"></i> Notification Center
+              </h1>
+              <p class="mb-0">
+                Monitor and manage system notifications and key events.
+              </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <div class="display-4">
+                <i class="bi bi-bell-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Stats -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-bell display-4 text-warning"></i>
+          </div>
+          <h3 class="card-title" id="total-notifications">-</h3>
+          <p class="card-text text-muted">Total Notifications</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-bell-slash display-4 text-danger"></i>
+          </div>
+          <h3 class="card-title" id="unread-notifications">-</h3>
+          <p class="card-text text-muted">Unread</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-clock-history display-4 text-info"></i>
+          </div>
+          <h3 class="card-title" id="recent-notifications">-</h3>
+          <p class="card-text text-muted">Last 24 Hours</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-people display-4 text-success"></i>
+          </div>
+          <h3 class="card-title" id="registration-count">-</h3>
+          <p class="card-text text-muted">Registrations</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Type Summary -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+          <h6 class="mb-0"><i class="bi bi-pie-chart"></i> Notification Types Overview</h6>
+        </div>
+        <div class="card-body">
+          <div class="row" id="notification-type-summary">
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-success bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-person-plus text-success fs-4"></i>
+                <div class="mt-2">
+                  <strong id="registration-count-summary">-</strong>
+                  <div class="small text-muted">Registrations</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-info bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-box-arrow-in-right text-info fs-4"></i>
+                <div class="mt-2">
+                  <strong id="login-count-summary">-</strong>
+                  <div class="small text-muted">Logins</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-chat-dots text-warning fs-4"></i>
+                <div class="mt-2">
+                  <strong id="feedback-count-summary">-</strong>
+                  <div class="small text-muted">Feedback</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-primary bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-person-gear text-primary fs-4"></i>
+                <div class="mt-2">
+                  <strong id="profile-count-summary">-</strong>
+                  <div class="small text-muted">Profile Updates</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-key text-warning fs-4"></i>
+                <div class="mt-2">
+                  <strong id="password-count-summary">-</strong>
+                  <div class="small text-muted">Password Changes</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 mb-2">
+              <div class="text-center p-2 rounded bg-danger bg-opacity-10 notification-type-summary-card">
+                <i class="bi bi-person-x text-danger fs-4"></i>
+                <div class="div class="mt-2">
+                  <strong id="deactivation-count-summary">-</strong>
+                  <div class="div class="small text-muted">Deactivations</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Actions -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <div class="d-flex gap-2">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="unread-only"
+                  />
+                  <label class="form-check-label" for="unread-only">
+                    Show unread only
+                  </label>
+                </div>
+                <select
+                  class="form-select form-select-sm"
+                  id="event-type-filter"
+                  style="width: auto"
+                >
+                  <option value="">All Event Types</option>
+                  <option value="registration">Registration</option>
+                  <option value="login">Login</option>
+                  <option value="feedback_submission">
+                    Feedback Submission
+                  </option>
+                  <option value="profile_update">Profile Update</option>
+                  <option value="password_change">Password Change</option>
+                  <option value="account_deactivation">Account Deactivation</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+              <button class="btn btn-success me-2" onclick="markAllRead()">
+                <i class="bi bi-check-all"></i> Mark All Read
+              </button>
+              <button
+                class="btn btn-secondary"
+                onclick="loadNotificationsMain()"
+              >
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications List -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="mb-0"><i class="bi bi-list-ul"></i> Notifications</h5>
+        </div>
+        <div class="card-body">
+          <div id="notifications-container">
+            <p class="text-muted text-center">Loading notifications...</p>
+          </div>
+
+          <!-- Pagination -->
+          <nav aria-label="Notifications pagination" class="mt-4">
+            <ul class="pagination justify-content-center" id="pagination"></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 
+
+{% block extra_css %}
+<style>
+  .notification-type-badge {
+    font-size: 0.8em;
+    padding: 0.25em 0.5em;
+  }
+  
+  .notification-card {
+    transition: all 0.2s ease;
+  }
+  
+  .notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  
+  .notification-type-summary-card {
+    transition: all 0.3s ease;
+  }
+  
+  .notification-type-summary-card:hover {
+    transform: scale(1.05);
+  }
+  
+  .filter-btn.active {
+    background-color: var(--bs-primary);
+    color: white;
+    border-color: var(--bs-primary);
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentPage = 1;
+  let currentPerPage = 20;
+  let currentFilters = {
+    unread_only: false,
+    event_type: "",
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    console.log("=== DOM Content Loaded ===");
+    console.log("Available functions:", {
+      loadNotificationStats: typeof loadNotificationStats,
+      loadNotificationsMain: typeof loadNotificationsMain,
+      displayAdminNotifications: typeof displayAdminNotifications,
+      getNotificationIcon: typeof getNotificationIcon,
+      getNotificationColor: typeof getNotificationColor,
+      getNotificationTypeLabel: typeof getNotificationTypeLabel
+    });
+
+    // Add a small delay to ensure everything is ready
+    setTimeout(() => {
+      console.log("=== Starting automatic loading ===");
+
+      // Test if functions exist
+      if (typeof loadNotificationStats === "function") {
+        console.log("✅ loadNotificationStats function found, calling it...");
+        loadNotificationStats();
+      } else {
+        console.error("❌ loadNotificationStats function not found!");
+      }
+
+      if (typeof loadNotificationsMain === "function") {
+        console.log("✅ loadNotificationsMain function found, calling it...");
+        loadNotificationsMain();
+      } else {
+        console.error("❌ loadNotificationsMain function not found!");
+      }
+    }, 500); // 500ms delay
+
+    // Event listeners for filters
+    document
+      .getElementById("unread-only")
+      .addEventListener("change", function () {
+        currentFilters.unread_only = this.checked;
+        loadNotificationsMain(1); // Reset to first page when filtering
+      });
+
+    document
+      .getElementById("event-type-filter")
+      .addEventListener("change", function () {
+        currentFilters.event_type = this.value;
+        loadNotificationsMain(1); // Reset to first page when filtering
+      });
+  });
+
+  async function loadNotificationStats() {
+    try {
+      const response = await fetch("/admin/api/notifications/stats", {
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        document.getElementById("total-notifications").textContent =
+          data.total_notifications;
+        document.getElementById("unread-notifications").textContent =
+          data.unread_count;
+        document.getElementById("recent-notifications").textContent =
+          data.recent_count;
+
+        // Update registration count from event distribution
+        const registrationCount = data.event_distribution.registration || 0;
+        document.getElementById("registration-count").textContent =
+          registrationCount;
+        
+        // Update notification type summary
+        updateNotificationTypeSummary(data.event_distribution);
+      }
+    } catch (error) {
+      console.error("Failed to load notification stats:", error);
+    }
+  }
+
+  function updateNotificationTypeSummary(eventDistribution) {
+    if (!eventDistribution) return;
+    
+    // Update each type count
+    document.getElementById("registration-count-summary").textContent = 
+      eventDistribution.registration || 0;
+    document.getElementById("login-count-summary").textContent = 
+      eventDistribution.login || 0;
+    document.getElementById("feedback-count-summary").textContent = 
+      eventDistribution.feedback_submission || 0;
+    document.getElementById("profile-count-summary").textContent = 
+      eventDistribution.profile_update || 0;
+    document.getElementById("password-count-summary").textContent = 
+      eventDistribution.password_change || 0;
+    document.getElementById("deactivation-count-summary").textContent = 
+      eventDistribution.account_deactivation || 0;
+  }
+
+  async function loadNotificationsMain(page = 1) {
+    try {
+      currentPage = page;
+      console.log("=== loadNotificationsMain called ===");
+      console.log("Page:", page);
+      console.log("Current filters:", currentFilters);
+
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: currentPage,
+        per_page: currentPerPage,
+      });
+
+      if (currentFilters.unread_only) {
+        params.append("unread_only", "true");
+      }
+
+      if (currentFilters.event_type) {
+        params.append("type", currentFilters.event_type);
+      }
+
+      const apiUrl = `/admin/api/notifications?${params}`;
+      console.log("API URL:", apiUrl);
+
+      const response = await fetch(apiUrl, {
+        credentials: "include",
+      });
+
+      console.log("Response status:", response.status);
+      console.log("Response headers:", response.headers);
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Notifications data:", data);
+        console.log("Notifications count:", data.notifications ? data.notifications.length : 'undefined');
+        console.log("Sample notification:", data.notifications && data.notifications.length > 0 ? data.notifications[0] : 'none');
+
+        // Check if displayNotifications function exists
+        if (typeof displayAdminNotifications === "function") {
+          console.log("✅ displayAdminNotifications function found, calling it...");
+          displayAdminNotifications(data.notifications);
+        } else {
+          console.error("❌ displayAdminNotifications function not found!");
+        }
+
+        // Check if updatePagination function exists
+        if (typeof updatePagination === "function") {
+          console.log("✅ updatePagination function found, calling it...");
+          updatePagination(data);
+        } else {
+          console.error("❌ updatePagination function not found!");
+        }
+      } else {
+        console.error("Failed to load notifications. Status:", response.status);
+        const errorData = await response.json().catch(() => ({}));
+        console.error("Error data:", errorData);
+      }
+    } catch (error) {
+      console.error("Failed to load notifications:", error);
+    }
+  }
+
+  function displayAdminNotifications(notifications) {
+    console.log("=== displayAdminNotifications called ===");
+    console.log("Notifications parameter:", notifications);
+    
+    const container = document.getElementById("notifications-container");
+    console.log("Container element:", container);
+    console.log("Container innerHTML before:", container ? container.innerHTML : 'Container not found');
+
+    if (!notifications || notifications.length === 0) {
+      console.log("No notifications to display");
+      if (container) {
+        container.innerHTML = '<p class="text-muted text-center">No notifications found</p>';
+        console.log("Container innerHTML after setting 'no notifications':", container.innerHTML);
+      }
+      return;
+    }
+
+    console.log(`Displaying ${notifications.length} notifications`);
+    console.log("First notification:", notifications[0]);
+
+    const html = notifications
+      .map(
+        (notification) => `
+        <div class="card mb-3 notification-card ${
+          notification.is_read ? "border-light bg-light" : "border-warning"
+        }">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex align-items-start">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="bi ${getNotificationIcon(
+                              notification.type
+                            )} text-${getNotificationColor(
+          notification.type
+        )} fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="card-title mb-1">
+                              <span class="badge bg-${getNotificationColor(
+                                notification.type
+                              )} me-2">
+                                <i class="bi ${getNotificationIcon(
+                                  notification.type
+                                )}"></i>
+                              </span>
+                              ${getNotificationTypeLabel(notification.type)}
+                            </h6>
+                            <p class="card-text mb-2">${
+                              notification.message
+                            }</p>
+                            <div class="d-flex gap-3 align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-person"></i> ${
+                                      notification.user_name &&
+                                      notification.user_email
+                                        ? `${notification.user_name} (${notification.user_email})`
+                                        : "System Event"
+                                    }
+                                </small>
+                                <small class="text-muted notification-time" data-timestamp="${
+                                  notification.created_at
+                                }">
+                                    <i class="bi bi-clock"></i> ${
+                                      notification.created_at_relative ||
+                                      notification.created_at ||
+                                      "Unknown time"
+                                    }
+                                </small>
+                                <small class="text-muted">
+                                    <i class="bi bi-tag"></i> ${notification.type.replace(
+                                      "_",
+                                      " "
+                                    )}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        ${!notification.is_read ? `
+                            <button class="btn btn-sm btn-outline-primary" onclick="markNotificationRead('${notification.id}')">
+                                <i class="bi bi-check-circle"></i> Mark Read
+                            </button>
+                        ` : `
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle-fill"></i> Read
+                            </span>
+                        `}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `
+      )
+      .join("");
+
+    console.log("Generated HTML length:", html.length);
+    console.log("Generated HTML preview (first 500 chars):", html.substring(0, 500));
+    
+    if (container) {
+      container.innerHTML = html;
+      console.log("Container innerHTML after setting notifications:", container.innerHTML.substring(0, 500));
+      console.log("Container children count:", container.children.length);
+      console.log("Container visible:", container.offsetWidth > 0 && container.offsetHeight > 0);
+      console.log("Container style:", container.style.cssText);
+    }
+    
+    console.log("Admin notifications displayed successfully");
+  }
+
+  function getNotificationIcon(eventType) {
+    // Use the function from base.html instead of duplicating
+    if (typeof window.getNotificationIcon === 'function') {
+      return window.getNotificationIcon(eventType);
+    }
+    // Fallback if base.html function is not available
+    const icons = {
+      registration: "bi-person-plus",
+      login: "bi-box-arrow-in-right",
+      feedback_submission: "bi-chat-dots",
+      profile_update: "bi-person-gear",
+      password_change: "bi-key",
+      account_deactivation: "bi-person-x",
+      info: "bi-info-circle",
+    };
+    return icons[eventType] || "bi-bell";
+  }
+
+  function getNotificationTypeLabel(eventType) {
+    // Use the function from base.html instead of duplicating
+    if (typeof window.getNotificationTypeLabel === 'function') {
+      return window.getNotificationTypeLabel(eventType);
+    }
+    // Fallback if base.html function is not available
+    const labels = {
+      registration: "User Registration",
+      login: "User Login",
+      feedback_submission: "Feedback Submission",
+      profile_update: "Profile Update",
+      password_change: "Password Change",
+      account_deactivation: "Account Deactivation",
+      info: "Information",
+    };
+    return labels[eventType] || eventType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+  }
+
+  function getNotificationColor(eventType) {
+    // Use the function from base.html instead of duplicating
+    if (typeof window.getNotificationColor === 'function') {
+      return window.getNotificationColor(eventType);
+    }
+    // Fallback if base.html function is not available
+    const colors = {
+      registration: "success",
+      login: "info",
+      feedback_submission: "warning",
+      profile_update: "primary",
+      password_change: "warning",
+      account_deactivation: "danger",
+      info: "info",
+    };
+    return colors[eventType] || "secondary";
+  }
+
+  function updatePagination(data) {
+    const pagination = document.getElementById("pagination");
+
+    if (data.pages <= 1) {
+      pagination.innerHTML = "";
+      return;
+    }
+
+    let html = "";
+
+    // Previous button
+    if (data.current_page > 1) {
+      html += `<li class="page-item"><a class="page-link" href="#" onclick="loadNotificationsMain(${
+        data.current_page - 1
+      })">Previous</a></li>`;
+    }
+
+    // Page numbers
+    for (let i = 1; i <= data.pages; i++) {
+      if (i === data.current_page) {
+        html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+      } else {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadNotificationsMain(${i})">${i}</a></li>`;
+      }
+    }
+
+    // Next button
+    if (data.current_page < data.pages) {
+      html += `<li class="page-item"><a class="page-link" href="#" onclick="loadNotificationsMain(${
+        data.current_page + 1
+      })">Next</a></li>`;
+    }
+
+    pagination.innerHTML = html;
+  }
+
+  async function markAsRead(notificationId) {
+    try {
+      const response = await fetch(
+        `/admin/api/notifications/${notificationId}/mark-read`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      if (response.ok) {
+        loadNotificationStats(); // Refresh stats
+        loadNotificationsMain(currentPage); // Refresh current page
+      }
+    } catch (error) {
+      console.error("Failed to mark notification as read:", error);
+    }
+  }
+
+  async function markAllRead() {
+    try {
+      const response = await fetch("/admin/api/notifications/mark-all-read", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        loadNotificationStats(); // Refresh stats
+        loadNotificationsMain(currentPage); // Refresh current page
+      }
+    } catch (error) {
+      console.error("Failed to mark all notifications as read:", error);
+    }
+  }
+
+  // Function to update relative timestamps in real-time
+  function updateRelativeTimestamps() {
+    const timeElements = document.querySelectorAll(".notification-time");
+    timeElements.forEach((element) => {
+      const timestamp = element.getAttribute("data-timestamp");
+      if (timestamp) {
+        const time = new Date(timestamp);
+        const now = new Date();
+        const diff = now - time;
+
+        let relativeTime;
+        if (diff > 24 * 60 * 60 * 1000) {
+          const days = Math.floor(diff / (24 * 60 * 60 * 1000));
+          relativeTime = `${days} day${days !== 1 ? "s" : ""} ago`;
+        } else if (diff > 60 * 60 * 1000) {
+          const hours = Math.floor(diff / (60 * 60 * 1000));
+          relativeTime = `${hours} hour${hours !== 1 ? "s" : ""} ago`;
+        } else if (diff > 60 * 1000) {
+          const minutes = Math.floor(diff / (60 * 1000));
+          relativeTime = `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
+        } else {
+          relativeTime = "Just now";
+        }
+
+        element.textContent = relativeTime;
+      }
+    });
+  }
+
+  // Auto-refresh notifications every 30 seconds
+  function startAutoRefresh() {
+    setInterval(() => {
+      loadNotificationsMain();
+      updateRelativeTimestamps();
+    }, 30000); // 30 seconds
+  }
+
+  // Update timestamps every minute
+  function startTimeUpdates() {
+    setInterval(updateRelativeTimestamps, 60000); // 1 minute
+  }
+
+  // Start auto-refresh and time updates when page loads
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(() => {
+      startAutoRefresh();
+      startTimeUpdates();
+    }, 1000);
+  });
+</script>
+{% endblock %}
