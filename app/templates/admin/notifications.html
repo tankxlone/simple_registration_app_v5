@@ -264,6 +264,26 @@ Dashboard{% endblock %} {% block content %}
 
   document.addEventListener("DOMContentLoaded", function () {
     console.log("=== DOM Content Loaded ===");
+    
+    // Wait for global functions to be available
+    const waitForGlobalFunctions = () => {
+      if (typeof window.getNotificationIcon === 'function' && 
+          typeof window.getNotificationColor === 'function' && 
+          typeof window.getNotificationTypeLabel === 'function') {
+        console.log("✅ Global functions available, proceeding with initialization");
+        initializeNotifications();
+      } else {
+        console.log("⏳ Waiting for global functions...");
+        setTimeout(waitForGlobalFunctions, 100);
+      }
+    };
+
+    // Start waiting for global functions
+    waitForGlobalFunctions();
+  });
+
+  function initializeNotifications() {
+    console.log("=== Initializing Notifications ===");
     console.log("Available functions:", {
       loadNotificationStats: typeof loadNotificationStats,
       loadNotificationsMain: typeof loadNotificationsMain,
@@ -307,7 +327,7 @@ Dashboard{% endblock %} {% block content %}
         currentFilters.event_type = this.value;
         loadNotificationsMain(1); // Reset to first page when filtering
       });
-  });
+  }
 
   async function loadNotificationStats() {
     try {
@@ -420,10 +440,13 @@ Dashboard{% endblock %} {% block content %}
   function displayAdminNotifications(notifications) {
     console.log("=== displayAdminNotifications called ===");
     console.log("Notifications parameter:", notifications);
+    console.log("Notifications type:", typeof notifications);
+    console.log("Notifications length:", notifications ? notifications.length : 'undefined');
     
     const container = document.getElementById("notifications-container");
     console.log("Container element:", container);
     console.log("Container innerHTML before:", container ? container.innerHTML : 'Container not found');
+    console.log("Container visible:", container ? (container.offsetWidth > 0 && container.offsetHeight > 0) : 'N/A');
 
     if (!notifications || notifications.length === 0) {
       console.log("No notifications to display");
@@ -516,14 +539,20 @@ Dashboard{% endblock %} {% block content %}
     console.log("Generated HTML preview (first 500 chars):", html.substring(0, 500));
     
     if (container) {
+      console.log("Setting container innerHTML...");
       container.innerHTML = html;
       console.log("Container innerHTML after setting notifications:", container.innerHTML.substring(0, 500));
       console.log("Container children count:", container.children.length);
-      console.log("Container visible:", container.offsetWidth > 0 && container.offsetHeight > 0);
-      console.log("Container style:", container.style.cssText);
+      console.log("Container visible after update:", container.offsetWidth > 0 && container.offsetHeight > 0);
+      console.log("Container style after update:", container.style.cssText);
+      
+      // Force a reflow to ensure the content is rendered
+      container.offsetHeight;
+      
+      console.log("✅ Admin notifications displayed successfully");
+    } else {
+      console.error("❌ Container not found, cannot display notifications");
     }
-    
-    console.log("Admin notifications displayed successfully");
   }
 
   function getNotificationIcon(eventType) {

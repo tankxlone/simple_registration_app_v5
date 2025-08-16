@@ -1,7 +1,7 @@
 <!-- Notification Dropdown -->
 <div class="dropdown" id="notification-dropdown">
   <a
-    class="nav-link dropdown-toggle"
+    class="nav-link dropdown-toggle position-relative"
     href="#"
     role="button"
     data-bs-toggle="dropdown"
@@ -9,12 +9,7 @@
     id="notification-toggle"
   >
     <i class="bi bi-bell fs-5"></i>
-    <span
-      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-      id="notification-badge"
-    >
-      0
-    </span>
+    <span class="notification-badge" id="notification-badge"> 0 </span>
   </a>
 
   <div
@@ -123,7 +118,7 @@
     color: #721c24;
   }
 
-  #notification-badge {
+  .notification-badge {
     font-size: 0.75rem;
     min-width: 18px;
     height: 18px;
@@ -131,5 +126,135 @@
     align-items: center;
     justify-content: center;
     transform: translate(-50%, -50%);
+    background-color: #dc2626;
+    color: white;
+    font-weight: 600;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    line-height: 1;
+    padding: 0;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+  }
+
+  /* Hide badge when count is 0 */
+  .notification-badge:empty,
+  .notification-badge[style*="display: none"] {
+    display: none !important;
+  }
+
+  /* Enhanced notification type colors for better visibility */
+  .notification-type.success {
+    background-color: #059669 !important; /* Enhanced green */
+    color: white !important;
+    font-weight: 600;
+  }
+
+  .notification-type.info {
+    background-color: #2563eb !important; /* Enhanced blue */
+    color: white !important;
+    font-weight: 600;
+  }
+
+  .notification-type.warning {
+    background-color: #d97706 !important; /* Enhanced orange */
+    color: white !important;
+    font-weight: 600;
+  }
+
+  .notification-type.error {
+    background-color: #dc2626 !important; /* Enhanced red */
+    color: white !important;
+    font-weight: 600;
+  }
+
+  /* Enhanced unread notification styling */
+  .notification-item.unread {
+    background-color: #eff6ff !important; /* Enhanced blue background */
+    border-left: 4px solid #2563eb !important; /* Enhanced blue border */
+    border-radius: 0 8px 8px 0;
+  }
+
+  .notification-item.unread:hover {
+    background-color: #dbeafe !important; /* Enhanced hover state */
+  }
+
+  /* Perfect badge positioning */
+  .notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #dc2626;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    line-height: 1;
+    padding: 0;
+    transform: none;
+  }
+
+  /* Ensure the notification toggle has proper positioning context */
+  #notification-toggle {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Make sure the dropdown container doesn't clip the badge */
+  #notification-dropdown {
+    position: relative;
+    overflow: visible;
+  }
+
+  /* Alternative badge positioning if the above doesn't work */
+  .notification-badge.alternative {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #dc2626;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+  }
+
+  /* Ensure badge is always visible */
+  .notification-badge {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+  }
+
+  /* Debug styles - remove these after testing */
+  .notification-badge::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border: 1px solid #ff0000;
+    border-radius: 50%;
+    pointer-events: none;
   }
 </style>

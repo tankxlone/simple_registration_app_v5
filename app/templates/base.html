@@ -567,11 +567,19 @@
         if (badge) {
           if (count > 0) {
             badge.textContent = count;
-            badge.style.display = "inline";
+            badge.style.display = "flex";
+            badge.style.visibility = "visible";
+            badge.style.opacity = "1";
+            console.log(`✅ Notification badge shown with count: ${count}`);
           } else {
             badge.style.display = "none";
+            badge.style.visibility = "hidden";
+            badge.style.opacity = "0";
+            console.log(`✅ Notification badge hidden (count: ${count})`);
           }
           console.log(`Notification badge updated: ${count}`);
+        } else {
+          console.error("❌ Notification badge element not found!");
         }
       }
 
