@@ -165,6 +165,7 @@ block content %}
 <script>
   let currentPage = 1;
   const usersPerPage = 10;
+  let users = []; // Global variable to store users data
 
   document.addEventListener("DOMContentLoaded", function () {
     loadUsers();
@@ -180,11 +181,11 @@ block content %}
       });
   });
 
-  async function loadUsers(page = 1, search = '') {
+  async function loadUsers(page = 1, search = "") {
     try {
       App.showLoading();
 
-      const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
+      const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
       const response = await fetch(
         `/admin/api/users?page=${page}&per_page=${usersPerPage}${searchParam}`,
         {
@@ -194,7 +195,8 @@ block content %}
 
       if (response.ok) {
         const data = await response.json();
-        displayUsers(data.users || []);
+        users = data.users || []; // Store users in the global variable
+        displayUsers(users);
         setupPagination(data.total || 0, page);
       } else {
         App.showFlashMessage("Failed to load users", "danger");
@@ -254,17 +256,22 @@ block content %}
             <td>${new Date(user.created_at).toLocaleDateString()}</td>
             <td>
                 <div class="btn-group btn-group-sm" role="group">
-                    <button class="btn btn-outline" onclick="editUser(${
+                    <button class="btn btn-outline" onclick="editUser('${
                       user.id
-                    })">
+                    }')">
                         <i class="bi bi-pencil"></i>
                     </button>
-                    <button class="btn btn-outline" onclick="toggleUserStatus(${
+                    <button class="btn btn-outline" onclick="toggleUserStatus('${
                       user.id
-                    }, ${user.is_active})">
+                    }', ${user.is_active})">
                         <i class="bi bi-${
                           user.is_active ? "pause" : "play"
                         }"></i>
+                    </button>
+                    <button class="btn btn-outline" onclick="changeUserRole('${
+                      user.id
+                    }', '${user.role}')">
+                        <i class="bi bi-shield"></i>
                     </button>
                 </div>
             </td>
@@ -324,21 +331,21 @@ block content %}
   }
 
   // Add event listener for search input
-  document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('search-users');
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("search-users");
     if (searchInput) {
       // Search on input with debouncing
       let searchTimeout;
-      searchInput.addEventListener('input', function() {
+      searchInput.addEventListener("input", function () {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => {
           searchUsers();
         }, 300); // Wait 300ms after user stops typing
       });
-      
+
       // Also search on Enter key
-      searchInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
+      searchInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
           searchUsers();
         }
       });
@@ -347,28 +354,25 @@ block content %}
 
   async function editUser(userId) {
     try {
-      const response = await fetch(`/admin/users/${userId}`, {
-        credentials: "include",
-      });
-
-      if (response.ok) {
-        const user = await response.json();
-
-        document.getElementById("edit-user-id").value = user.id;
-        document.getElementById("edit-user-name").value = user.name;
-        document.getElementById("edit-user-email").value = user.email;
-        document.getElementById("edit-user-role").value = user.role;
-        document.getElementById("edit-user-status").value = user.is_active
-          ? "active"
-          : "inactive";
-
-        const modal = new bootstrap.Modal(
-          document.getElementById("editUserModal")
-        );
-        modal.show();
-      } else {
-        App.showFlashMessage("Failed to load user details", "danger");
+      // Find user data from the global users array
+      const user = users.find(u => u.id === userId);
+      if (!user) {
+        App.showFlashMessage("User not found", "danger");
+        return;
       }
+
+      document.getElementById("edit-user-id").value = user.id;
+      document.getElementById("edit-user-name").value = user.name;
+      document.getElementById("edit-user-email").value = user.email;
+      document.getElementById("edit-user-role").value = user.role;
+      document.getElementById("edit-user-status").value = user.is_active
+        ? "active"
+        : "inactive";
+
+      const modal = new bootstrap.Modal(
+        document.getElementById("editUserModal")
+      );
+      modal.show();
     } catch (error) {
       console.error("Failed to load user details:", error);
       App.showFlashMessage(
@@ -381,31 +385,81 @@ block content %}
   async function saveUserChanges() {
     try {
       const userId = document.getElementById("edit-user-id").value;
-      const formData = {
-        name: document.getElementById("edit-user-name").value,
-        role: document.getElementById("edit-user-role").value,
-        is_active:
-          document.getElementById("edit-user-status").value === "active",
-      };
+      const newName = document.getElementById("edit-user-name").value;
+      const newRole = document.getElementById("edit-user-role").value;
+      const newStatus =
+        document.getElementById("edit-user-status").value === "active";
 
-      const response = await fetch(`/admin/users/${userId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-        credentials: "include",
-      });
+      // Get current user data to compare changes
+      const currentUser = users.find((u) => u.id === userId);
+      if (!currentUser) {
+        App.showFlashMessage("User not found", "danger");
+        return;
+      }
 
-      if (response.ok) {
+      let changesMade = false;
+
+      // Handle role change if different
+      if (currentUser.role !== newRole) {
+        const roleResponse = await fetch(`/admin/users/${userId}/change-role`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ role: newRole }),
+          credentials: "include",
+        });
+
+        if (roleResponse.ok) {
+          changesMade = true;
+        } else {
+          const data = await roleResponse.json();
+          App.showFlashMessage(
+            data.error || "Failed to change user role",
+            "danger"
+          );
+          return;
+        }
+      }
+
+      // Handle status change if different
+      if (currentUser.is_active !== newStatus) {
+        const statusResponse = await fetch(
+          `/admin/users/${userId}/toggle-status`,
+          {
+            method: "POST",
+            credentials: "include",
+          }
+        );
+
+        if (statusResponse.ok) {
+          changesMade = true;
+        } else {
+          const data = await statusResponse.json();
+          App.showFlashMessage(
+            data.error || "Failed to toggle user status",
+            "danger"
+          );
+          return;
+        }
+      }
+
+      // Handle name change (for now, just show a message since we don't have a name update endpoint)
+      if (currentUser.name !== newName) {
+        App.showFlashMessage(
+          "Name changes are not yet supported. Please use the profile page for name updates.",
+          "info"
+        );
+      }
+
+      if (changesMade) {
         App.showFlashMessage("User updated successfully!", "success");
         bootstrap.Modal.getInstance(
           document.getElementById("editUserModal")
         ).hide();
         loadUsers(currentPage);
       } else {
-        const data = await response.json();
-        App.showFlashMessage(data.error || "Failed to update user", "danger");
+        App.showFlashMessage("No changes were made", "info");
       }
     } catch (error) {
       console.error("Failed to update user:", error);
@@ -437,6 +491,51 @@ block content %}
       console.error("Failed to toggle user status:", error);
       App.showFlashMessage(
         "An error occurred while toggling user status",
+        "danger"
+      );
+    }
+  }
+
+  async function changeUserRole(userId, currentRole) {
+    try {
+      // Determine new role (toggle between user and admin)
+      const newRole = currentRole === "admin" ? "user" : "admin";
+
+      // Confirm the action
+      if (
+        !confirm(
+          `Are you sure you want to change this user's role from ${currentRole} to ${newRole}?`
+        )
+      ) {
+        return;
+      }
+
+      const response = await fetch(`/admin/users/${userId}/change-role`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role: newRole }),
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        App.showFlashMessage(
+          `User role changed from ${currentRole} to ${newRole} successfully!`,
+          "success"
+        );
+        loadUsers(currentPage);
+      } else {
+        const data = await response.json();
+        App.showFlashMessage(
+          data.error || "Failed to change user role",
+          "danger"
+        );
+      }
+    } catch (error) {
+      console.error("Failed to change user role:", error);
+      App.showFlashMessage(
+        "An error occurred while changing user role",
         "danger"
       );
     }

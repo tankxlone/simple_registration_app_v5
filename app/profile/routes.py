@@ -107,8 +107,16 @@ def update_profile():
         else:
             return jsonify({'error': 'Authentication required'}), 401
         
-        # Validate name
-        name = request.form.get('name', '').strip()
+        # Validate name - support both JSON and form data
+        name = None
+        if request.is_json:
+            # Handle JSON request
+            data = request.get_json()
+            name = data.get('name', '').strip() if data else ''
+        else:
+            # Handle form data request
+            name = request.form.get('name', '').strip()
+        
         is_valid, name_msg = User.validate_name(name)
         if not is_valid:
             return jsonify({'error': name_msg}), 400

@@ -1,4 +1,5 @@
-{% extends "base.html" %} {% block title %}Manage Feedback - Admin{% endblock %}
+{% extends "base.html" %}
+{% block title %}Manage Feedback - Admin{% endblock %}
 {% block content %}
 <div class="container-fluid">
   <!-- Page Header -->
@@ -179,7 +180,9 @@
     </div>
   </div>
 </div>
-{% endblock %} {% block extra_js %}
+{% endblock %}
+
+{% block extra_js %}
 <script>
   let currentPage = 1;
   const feedbackPerPage = 10;
@@ -198,12 +201,14 @@
       });
   });
 
-  async function loadFeedback(page = 1, sentiment = '', search = '') {
+  async function loadFeedback(page = 1, sentiment = "", search = "") {
     try {
       App.showLoading();
 
-      const sentimentParam = sentiment ? `&sentiment=${encodeURIComponent(sentiment)}` : '';
-      const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
+      const sentimentParam = sentiment
+        ? `&sentiment=${encodeURIComponent(sentiment)}`
+        : "";
+      const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
       const response = await fetch(
         `/admin/api/feedback?page=${page}&per_page=${feedbackPerPage}${sentimentParam}${searchParam}`,
         {
@@ -272,9 +277,7 @@
                 </div>
             </td>
             <td>
-                <span class="badge bg-${getSentimentColor(
-                  item.sentiment
-                )}">
+                <span class="badge bg-${getSentimentColor(item.sentiment)}">
                     ${item.sentiment}
                 </span>
                 <br>
@@ -385,25 +388,25 @@
   function searchFeedback() {
     const searchTerm = document.getElementById("search-feedback").value.trim();
     currentPage = 1; // Reset to first page when searching
-    loadFeedback(1, '', searchTerm);
+    loadFeedback(1, "", searchTerm);
   }
 
   // Add event listener for search input
-  document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('search-feedback');
+  document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("search-feedback");
     if (searchInput) {
       // Search on input with debouncing
       let searchTimeout;
-      searchInput.addEventListener('input', function() {
+      searchInput.addEventListener("input", function () {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => {
           searchFeedback();
         }, 300); // Wait 300ms after user stops typing
       });
-      
+
       // Also search on Enter key
-      searchInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
+      searchInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
           searchFeedback();
         }
       });
@@ -417,10 +420,10 @@
   }
 
   // Add event listener for sentiment filter
-  document.addEventListener('DOMContentLoaded', function() {
-    const sentimentFilter = document.getElementById('sentiment-filter');
+  document.addEventListener("DOMContentLoaded", function () {
+    const sentimentFilter = document.getElementById("sentiment-filter");
     if (sentimentFilter) {
-      sentimentFilter.addEventListener('change', filterBySentiment);
+      sentimentFilter.addEventListener("change", filterBySentiment);
     }
   });
 
@@ -464,9 +467,9 @@
     try {
       const feedbackId = document.getElementById("edit-feedback-id").value;
       const formData = {
-        corrected_sentiment: document.getElementById("edit-corrected-sentiment")
+        sentiment_label: document.getElementById("edit-corrected-sentiment")
           .value,
-        corrected_confidence: parseFloat(
+        sentiment_score: parseFloat(
           document.getElementById("edit-confidence").value
         ),
       };
