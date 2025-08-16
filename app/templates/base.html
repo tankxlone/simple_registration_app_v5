@@ -983,7 +983,7 @@
             }
             // Show toast notification
             console.log("   🍞 Showing toast notification...");
-            showToastNotification(data.message, data.type);
+            showToastNotification(data.message, data.type, data); // Pass eventData
 
             // Reload notifications in bell dropdown to show the new one
             console.log("   🔄 Reloading notifications in bell dropdown...");
@@ -1022,8 +1022,8 @@
         }
       }
 
-      function showToastNotification(message, type) {
-        console.log("🍞 Creating toast notification:", { message, type });
+      function showToastNotification(message, type, eventData = null) {
+        console.log("🍞 Creating toast notification:", { message, type, eventData });
 
         // Don't remove existing toasts - allow them to stack
         // const existingToasts = document.querySelectorAll(".custom-toast");
@@ -1068,6 +1068,46 @@
         // Get notification type styling
         const typeConfig = getToastTypeConfig(type);
 
+        // Create action buttons based on notification type
+        let actionButtons = '';
+        if (type === 'registration' && eventData) {
+          // Registration toast with approve/reject buttons
+          actionButtons = `
+            <div class="mt-3 d-flex gap-2">
+              <button class="btn btn-sm btn-success" onclick="approveUserFromToast('${eventData.user_id}', '${eventData.email}')">
+                <i class="bi bi-check-circle me-1"></i>Approve
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="rejectUserFromToast('${eventData.user_id}', '${eventData.email}')">
+                <i class="bi bi-x-circle me-1"></i>Reject
+              </button>
+            </div>
+          `;
+        } else if (type === 'user_approval' && eventData) {
+          // Approval toast with action buttons
+          actionButtons = `
+            <div class="mt-3 d-flex gap-2">
+              <button class="btn btn-sm btn-primary" onclick="viewUser('${eventData.user_id}')">
+                <i class="bi bi-eye me-1"></i>View User
+              </button>
+              <button class="btn btn-sm btn-info" onclick="manageUser('${eventData.user_id}')">
+                <i class="bi bi-gear me-1"></i>Manage
+              </button>
+            </div>
+          `;
+        } else if (type === 'user_rejection' && eventData) {
+          // Rejection toast with action buttons
+          actionButtons = `
+            <div class="mt-3 d-flex gap-2">
+              <button class="btn btn-sm btn-warning" onclick="viewUser('${eventData.user_id}')">
+                <i class="bi bi-eye me-1"></i>View User
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="goToUsersPage()">
+                <i class="bi bi-people me-1"></i>All Users
+              </button>
+            </div>
+          `;
+        }
+
         // Create toast content with proper layout
         toast.innerHTML = `
           <div class="d-flex align-items-start">
@@ -1100,6 +1140,7 @@
                 line-height: 1.4;
                 word-wrap: break-word;
               ">${message}</div>
+              ${actionButtons}
             </div>
             
             <button type="button" class="toast-close" style="
@@ -1187,6 +1228,47 @@
         }, 5000);
 
         console.log("   ✅ Enhanced toast notification created and displayed");
+      }
+
+      // Action button functions for toast notifications
+      function approveUserFromToast(userId, userEmail) {
+        console.log(`🍞 Approving user from toast: ${userId} (${userEmail})`);
+        // Call the existing approve function
+        if (typeof approveUser === 'function') {
+          approveUser(userId);
+        } else {
+          // Fallback: redirect to users page
+          window.location.href = '/admin/users';
+        }
+      }
+
+      function rejectUserFromToast(userId, userEmail) {
+        console.log(`🍞 Rejecting user from toast: ${userId} (${userEmail})`);
+        // Call the existing reject function
+        if (typeof rejectUser === 'function') {
+          rejectUser(userId);
+        } else {
+          // Fallback: redirect to users page
+          window.location.href = '/admin/users';
+        }
+      }
+
+      function viewUser(userId) {
+        console.log(`🍞 Viewing user from toast: ${userId}`);
+        // Redirect to user profile or users page
+        window.location.href = '/admin/users';
+      }
+
+      function manageUser(userId) {
+        console.log(`🍞 Managing user from toast: ${userId}`);
+        // Redirect to users management page
+        window.location.href = '/admin/users';
+      }
+
+      function goToUsersPage() {
+        console.log(`🍞 Going to users page from toast`);
+        // Redirect to users management page
+        window.location.href = '/admin/users';
       }
 
       // Helper function to get toast type configuration
