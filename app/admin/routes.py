@@ -633,6 +633,38 @@ def admin_stats():
         current_app.logger.error(f"Admin stats error: {e}")
         return jsonify({'error': 'Failed to load admin statistics'}), 500
 
+@bp.route('/api/notifications/test', methods=['POST'])
+@jwt_required()
+@admin_required
+def create_test_notification():
+    """Create a test notification for testing real-time functionality"""
+    try:
+        from app.services.notification_service import send_admin_notification
+        
+        # Create a test notification
+        test_message = f"🧪 Test notification created at {datetime.now().strftime('%H:%M:%S')}"
+        test_type = 'info'
+        
+        # Send the notification (this will trigger WebSocket emission)
+        notification = send_admin_notification(
+            message=test_message,
+            type=test_type,
+            event_data={'test': True, 'timestamp': datetime.now().isoformat()}
+        )
+        
+        if notification:
+            return jsonify({
+                'success': True,
+                'message': 'Test notification created successfully',
+                'notification_id': notification.id,
+                'unread_count': Notification.get_unread_count_for_role('admin')
+            }), 200
+        else:
+            return jsonify({'error': 'Failed to create test notification'}), 500
+            
+    except Exception as e:
+        current_app.logger.error(f"Test notification creation error: {e}")
+        return jsonify({'error': 'Failed to create test notification'}), 500
 
 
 def _get_relative_time(dt):

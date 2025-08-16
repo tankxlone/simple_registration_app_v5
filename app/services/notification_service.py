@@ -27,6 +27,9 @@ def send_notification(message, type, recipient_role='admin', user_id=None, event
         db.session.commit()
         
         # Emit WebSocket event to all users with the specified role
+        print(f"🔌 DEBUG: Emitting WebSocket event to room: role_{recipient_role}")
+        print(f"🔌 DEBUG: Event data: {notification.message}")
+        
         socketio.emit('new_notification', {
             'id': notification.id,
             'message': notification.message,
@@ -35,6 +38,8 @@ def send_notification(message, type, recipient_role='admin', user_id=None, event
             'user_id': notification.user_id,
             'event_data': notification.event_data
         }, room=f'role_{recipient_role}')
+        
+        print(f"✅ DEBUG: WebSocket event emitted successfully to room: role_{recipient_role}")
         
         return notification
         
