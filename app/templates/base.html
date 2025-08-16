@@ -630,10 +630,20 @@
         let html = "";
         notifications.forEach((notification) => {
           const unreadClass = notification.is_read ? "" : "unread";
-          const timestamp =
-            notification.created_at_relative ||
-            notification.created_at ||
-            "Unknown time";
+          
+          // Better timestamp handling
+          let timestamp = "Unknown time";
+          if (notification.created_at_relative) {
+            timestamp = notification.created_at_relative;
+          } else if (notification.created_at) {
+            try {
+              timestamp = getRelativeTime(notification.created_at);
+            } catch (error) {
+              console.error("Error parsing timestamp:", notification.created_at, error);
+              timestamp = "Unknown time";
+            }
+          }
+          
           const typeLabel = getNotificationTypeLabel(notification.type);
 
           html += `
@@ -664,6 +674,9 @@
 
         container.innerHTML = html;
         console.log(`Displayed ${notifications.length} notifications`);
+        
+        // Start real-time updates after displaying notifications
+        startBellTimeUpdates();
       }
 
       function getNotificationTypeLabel(type) {
@@ -751,36 +764,100 @@
         }
       }
 
+      function startBellTimeUpdates() {
+        console.log("🔄 Starting bell time updates...");
+        
+        // Clear any existing interval
+        if (window.bellTimeUpdateInterval) {
+          clearInterval(window.bellTimeUpdateInterval);
+        }
+        
+        // Update timestamps immediately
+        updateBellTimestamps();
+        
+        // Set up interval for updates every 30 seconds
+        window.bellTimeUpdateInterval = setInterval(() => {
+          console.log("🔄 Updating bell timestamps...");
+          updateBellTimestamps();
+        }, 30000); // 30 seconds
+        
+        console.log("✅ Bell time updates started successfully");
+      }
+
       function updateBellTimestamps() {
         const timeElements = document.querySelectorAll(
           ".notification-bell-time"
         );
-        timeElements.forEach((element) => {
+        
+        if (timeElements.length === 0) {
+          console.log("No bell time elements found to update");
+          return;
+        }
+        
+        console.log(`🔄 Updating ${timeElements.length} bell time elements`);
+        
+        timeElements.forEach((element, index) => {
           const timestamp = element.getAttribute("data-timestamp");
           if (timestamp) {
-            element.textContent = getRelativeTime(timestamp);
+            try {
+              const relativeTime = getRelativeTime(timestamp);
+              element.textContent = relativeTime;
+              console.log(`✅ Updated time element ${index + 1}: ${timestamp} → ${relativeTime}`);
+            } catch (error) {
+              console.error(`❌ Error updating time element ${index + 1}:`, error);
+            }
           }
         });
       }
 
-      function startBellTimeUpdates() {
-        // Update timestamps every minute
-        setInterval(updateBellTimestamps, 60000);
-      }
-
       function getRelativeTime(timestamp) {
-        const now = new Date();
-        const date = new Date(timestamp);
-        const diffInSeconds = Math.floor((now - date) / 1000);
+        try {
+          if (!timestamp) {
+            return "Unknown time";
+          }
 
-        if (diffInSeconds < 60) return "Just now";
-        if (diffInSeconds < 3600)
-          return `${Math.floor(diffInSeconds / 60)}m ago`;
-        if (diffInSeconds < 86400)
-          return `${Math.floor(diffInSeconds / 3600)}h ago`;
-        if (diffInSeconds < 2592000)
-          return `${Math.floor(diffInSeconds / 86400)}d ago`;
-        return date.toLocaleDateString();
+          const now = new Date();
+          let date;
+          
+          // Handle different timestamp formats
+          if (typeof timestamp === 'string') {
+            // Remove "IST" suffix if present
+            const cleanTimestamp = timestamp.replace(/\s+IST$/, '');
+            date = new Date(cleanTimestamp);
+          } else if (timestamp instanceof Date) {
+            date = timestamp;
+          } else {
+            date = new Date(timestamp);
+          }
+
+          // Check if date is valid
+          if (isNaN(date.getTime())) {
+            console.error("Invalid timestamp:", timestamp);
+            return "Invalid time";
+          }
+
+          const diffInSeconds = Math.floor((now - date) / 1000);
+
+          if (diffInSeconds < 0) {
+            return "Just now";
+          } else if (diffInSeconds < 60) {
+            return "Just now";
+          } else if (diffInSeconds < 3600) {
+            const minutes = Math.floor(diffInSeconds / 60);
+            return `${minutes}m ago`;
+          } else if (diffInSeconds < 86400) {
+            const hours = Math.floor(diffInSeconds / 3600);
+            return `${hours}h ago`;
+          } else if (diffInSeconds < 2592000) {
+            const days = Math.floor(diffInSeconds / 86400);
+            return `${days}d ago`;
+          } else {
+            return date.toLocaleDateString();
+          }
+        } catch (error) {
+          console.error("Error in getRelativeTime:", error, "Timestamp:", timestamp);
+          return "Unknown time";
+        }
       }
 
       function initializeSocketIO() {
