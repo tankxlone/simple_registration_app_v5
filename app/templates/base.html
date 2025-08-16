@@ -820,6 +820,9 @@
           profile_update: "Profile",
           password_change: "Password",
           account_deactivation: "Account",
+          user_approval: "User Approved",
+          user_rejection: "User Rejected",
+          first_feedback_submission: "First Feedback",
           info: "Info",
         };
         return labels[type] || type;
@@ -833,6 +836,9 @@
           profile_update: "primary",
           password_change: "danger",
           account_deactivation: "danger",
+          user_approval: "success",
+          user_rejection: "danger",
+          first_feedback_submission: "primary",
           info: "secondary",
         };
         return colors[type] || "secondary";
@@ -846,6 +852,9 @@
           profile_update: "bi-person-gear",
           password_change: "bi-key",
           account_deactivation: "bi-person-x",
+          user_approval: "bi-check-circle",
+          user_rejection: "bi-x-circle",
+          first_feedback_submission: "bi-star",
           info: "bi-info-circle",
         };
         return icons[type] || "bi-bell";
@@ -1008,9 +1017,9 @@
       function showToastNotification(message, type) {
         console.log("🍞 Creating toast notification:", { message, type });
 
-        // Remove existing toasts to prevent clutter
-        const existingToasts = document.querySelectorAll(".custom-toast");
-        existingToasts.forEach((toast) => toast.remove());
+        // Don't remove existing toasts - allow them to stack
+        // const existingToasts = document.querySelectorAll(".custom-toast");
+        // existingToasts.forEach((toast) => toast.remove());
 
         // Create toast container if it doesn't exist
         let toastContainer = document.getElementById("toast-container");
@@ -1224,6 +1233,21 @@
             bgColor: "#ef4444",
             icon: "bi-person-x",
             title: "Account Deactivated",
+          },
+          user_approval: {
+            bgColor: "#10b981",
+            icon: "bi-check-circle",
+            title: "User Approved",
+          },
+          user_rejection: {
+            bgColor: "#ef4444",
+            icon: "bi-x-circle",
+            title: "User Rejected",
+          },
+          first_feedback_submission: {
+            bgColor: "#8b5cf6",
+            icon: "bi-star",
+            title: "First Feedback",
           },
         };
 

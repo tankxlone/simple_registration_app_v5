@@ -341,9 +341,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const modal = bootstrap.Modal.getInstance(document.getElementById('recoveryCodesModal'));
         modal.hide();
         
-        // Redirect to feedback welcome page
+        // Redirect to login page to wait for approval
         setTimeout(() => {
-            window.location.href = '{{ url_for("feedback.welcome_feedback") }}';
+            window.location.href = '{{ url_for("auth.login") }}';
         }, 500);
     });
 });
