@@ -276,12 +276,14 @@ def approve_user(user_id):
         
         # Create notification for user approval
         from app.services.notification_service import send_admin_notification
-        send_admin_notification(
+        print(f"DEBUG: About to send admin notification for user approval: {user.name}")
+        notification = send_admin_notification(
             message=f"User {user.name} ({user.email}) has been approved.",
             type='user_approval',
             user_id=user.id,
             event_data={'email': user.email, 'name': user.name, 'action': 'approved'}
         )
+        print(f"DEBUG: Notification sent result: {notification}")
         
         return jsonify({
             'message': f"User {user.name} has been approved successfully",

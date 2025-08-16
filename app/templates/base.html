@@ -969,12 +969,20 @@
 
           socket.on("new_notification", (data) => {
             console.log("🔔 New notification received via WebSocket:", data);
+            console.log("   📊 Notification details:", {
+              id: data.id,
+              message: data.message,
+              type: data.type,
+              timestamp: data.timestamp
+            });
+            
             // Update notification count
             if (data.unread_count !== undefined) {
+              console.log("   🔢 Updating notification badge to:", data.unread_count);
               updateNotificationBadge(data.unread_count);
             }
             // Show toast notification
-            console.log("   Showing toast notification...");
+            console.log("   🍞 Showing toast notification...");
             showToastNotification(data.message, data.type);
 
             // Reload notifications in bell dropdown to show the new one
