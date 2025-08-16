@@ -36,7 +36,8 @@ def send_notification(message, type, recipient_role='admin', user_id=None, event
             'type': notification.type,
             'timestamp': notification.timestamp.isoformat(),
             'user_id': notification.user_id,
-            'event_data': notification.event_data
+            'event_data': notification.event_data,
+            'unread_count': Notification.get_unread_count_for_role(recipient_role)
         }, room=f'role_{recipient_role}')
         
         print(f"✅ DEBUG: WebSocket event emitted successfully to room: role_{recipient_role}")
