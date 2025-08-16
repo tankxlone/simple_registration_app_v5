@@ -18,6 +18,8 @@ class User(db.Model):
     avatar_filename = db.Column(db.String(255))
     is_active = db.Column(db.Boolean, default=True)
     has_submitted_feedback = db.Column(db.Boolean, default=False)  # Track if user has submitted feedback
+    approval_status = db.Column(db.String(20), default='pending')  # 'pending', 'approved', 'rejected'
+    has_submitted_first_feedback = db.Column(db.Boolean, default=False)  # Track if user has submitted first feedback after approval
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -38,6 +40,26 @@ class User(db.Model):
     def is_admin(self):
         """Check if user has admin role"""
         return self.role == 'admin'
+    
+    def is_approved(self):
+        """Check if user account is approved"""
+        return self.approval_status == 'approved'
+    
+    def is_pending(self):
+        """Check if user account is pending approval"""
+        return self.approval_status == 'pending'
+    
+    def is_rejected(self):
+        """Check if user account is rejected"""
+        return self.approval_status == 'rejected'
+    
+    def can_access_system(self):
+        """Check if user can access the system (approved + first feedback submitted)"""
+        return self.is_approved() and self.has_submitted_first_feedback
+    
+    def needs_first_feedback(self):
+        """Check if user needs to submit first feedback after approval"""
+        return self.is_approved() and not self.has_submitted_first_feedback
     
     @staticmethod
     def validate_email(email):

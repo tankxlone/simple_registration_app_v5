@@ -34,7 +34,9 @@ def setup_uuid_database():
         admin = User(
             email='admin@example.com',
             name='Admin User',
-            role='admin'
+            role='admin',
+            approval_status='approved',  # Admin is auto-approved
+            has_submitted_first_feedback=True  # Admin doesn't need first feedback
         )
         admin.set_password('AdminPass123!')
         db.session.add(admin)
@@ -50,14 +52,18 @@ def setup_uuid_database():
         user1 = User(
             email='user1@example.com',
             name='John Doe',
-            role='user'
+            role='user',
+            approval_status='approved',  # Sample user is approved
+            has_submitted_first_feedback=True  # Sample user has submitted feedback
         )
         user1.set_password('UserPass123!')
         
         user2 = User(
             email='user2@example.com',
             name='Jane Smith',
-            role='user'
+            role='user',
+            approval_status='pending',  # Sample user is pending approval
+            has_submitted_first_feedback=False  # Pending user hasn't submitted feedback
         )
         user2.set_password('UserPass123!')
         
