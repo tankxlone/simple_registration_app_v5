@@ -823,7 +823,7 @@
             }
             // Show toast notification
             console.log("   Showing toast notification...");
-            showToastNotification(data.message, "info");
+            showToastNotification(data.message, data.type);
           });
 
           socket.on("connection_status", (data) => {
@@ -862,28 +862,241 @@
       function showToastNotification(message, type) {
         console.log("🍞 Creating toast notification:", { message, type });
 
-        // Create a simple toast notification
-        const toast = document.createElement("div");
-        toast.className = `alert alert-${
-          type === "error" ? "danger" : type
-        } alert-dismissible fade show position-fixed`;
-        toast.style.cssText =
-          "top: 20px; right: 20px; z-index: 9999; min-width: 300px;";
-        toast.innerHTML = `
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
+        // Remove existing toasts to prevent clutter
+        const existingToasts = document.querySelectorAll('.custom-toast');
+        existingToasts.forEach(toast => toast.remove());
 
-        document.body.appendChild(toast);
-        console.log("   ✅ Toast notification created and added to DOM");
+        // Create toast container if it doesn't exist
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+          toastContainer = document.createElement('div');
+          toastContainer.id = 'toast-container';
+          toastContainer.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+            pointer-events: none;
+          `;
+          document.body.appendChild(toastContainer);
+        }
+
+        // Create enhanced toast notification
+        const toast = document.createElement("div");
+        toast.className = 'custom-toast';
+        toast.style.cssText = `
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+          border: 1px solid #e1e5e9;
+          padding: 16px 20px;
+          margin-bottom: 12px;
+          min-width: 320px;
+          max-width: 400px;
+          position: relative;
+          pointer-events: auto;
+          transform: translateX(100%);
+          opacity: 0;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+        `;
+
+        // Get notification type styling
+        const typeConfig = getToastTypeConfig(type);
+        
+        // Create toast content with proper layout
+        toast.innerHTML = `
+          <div class="d-flex align-items-start">
+            <div class="toast-icon me-3" style="
+              width: 24px;
+              height: 24px;
+              border-radius: 50%;
+              background: ${typeConfig.bgColor};
+              color: white;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+              font-size: 12px;
+            ">
+              <i class="bi ${typeConfig.icon}"></i>
+            </div>
+            
+            <div class="flex-grow-1 me-3" style="min-width: 0;">
+              <div class="toast-title" style="
+                font-weight: 600;
+                font-size: 14px;
+                color: #1a1a1a;
+                margin-bottom: 4px;
+                line-height: 1.3;
+              ">${typeConfig.title}</div>
+              <div class="toast-message" style="
+                font-size: 13px;
+                color: #666;
+                line-height: 1.4;
+                word-wrap: break-word;
+              ">${message}</div>
+            </div>
+            
+            <button type="button" class="toast-close" style="
+              background: none;
+              border: none;
+              color: #999;
+              font-size: 18px;
+              cursor: pointer;
+              padding: 0;
+              width: 24px;
+              height: 24px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 50%;
+              transition: all 0.2s ease;
+              flex-shrink: 0;
+              margin-left: 8px;
+            " title="Close notification">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+          
+          <div class="toast-progress" style="
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: ${typeConfig.bgColor};
+            width: 100%;
+            transform: scaleX(1);
+            transform-origin: left;
+            transition: transform 5s linear;
+          "></div>
+        `;
+
+        // Add to container
+        toastContainer.appendChild(toast);
+
+        // Animate in
+        setTimeout(() => {
+          toast.style.transform = 'translateX(0)';
+          toast.style.opacity = '1';
+        }, 10);
+
+        // Start progress bar animation
+        setTimeout(() => {
+          const progressBar = toast.querySelector('.toast-progress');
+          if (progressBar) {
+            progressBar.style.transform = 'scaleX(0)';
+          }
+        }, 100);
+
+        // Add hover effects
+        toast.addEventListener('mouseenter', () => {
+          toast.style.transform = 'translateX(0) translateY(-2px)';
+          toast.style.boxShadow = '0 12px 40px rgba(0, 0, 0, 0.15)';
+        });
+
+        toast.addEventListener('mouseleave', () => {
+          toast.style.transform = 'translateX(0) translateY(0)';
+          toast.style.boxShadow = '0 8px 32px rgba(0, 0, 0, 0.12)';
+        });
+
+        // Close button functionality
+        const closeBtn = toast.querySelector('.toast-close');
+        closeBtn.addEventListener('click', () => {
+          removeToast(toast);
+        });
+
+        // Close button hover effects
+        closeBtn.addEventListener('mouseenter', () => {
+          closeBtn.style.background = '#f0f0f0';
+          closeBtn.style.color = '#666';
+        });
+
+        closeBtn.addEventListener('mouseleave', () => {
+          closeBtn.style.background = 'none';
+          closeBtn.style.color = '#999';
+        });
 
         // Auto-remove after 5 seconds
         setTimeout(() => {
-          if (toast.parentNode) {
-            toast.parentNode.removeChild(toast);
-            console.log("   🗑️ Toast notification auto-removed");
-          }
+          removeToast(toast);
         }, 5000);
+
+        console.log("   ✅ Enhanced toast notification created and displayed");
+      }
+
+      // Helper function to get toast type configuration
+      function getToastTypeConfig(type) {
+        const configs = {
+          'success': {
+            bgColor: '#10b981',
+            icon: 'bi-check-circle',
+            title: 'Success'
+          },
+          'info': {
+            bgColor: '#3b82f6',
+            icon: 'bi-info-circle',
+            title: 'Information'
+          },
+          'warning': {
+            bgColor: '#f59e0b',
+            icon: 'bi-exclamation-triangle',
+            title: 'Warning'
+          },
+          'error': {
+            bgColor: '#ef4444',
+            icon: 'bi-x-circle',
+            title: 'Error'
+          },
+          'registration': {
+            bgColor: '#10b981',
+            icon: 'bi-person-plus',
+            title: 'New Registration'
+          },
+          'login': {
+            bgColor: '#3b82f6',
+            icon: 'bi-box-arrow-in-right',
+            title: 'User Login'
+          },
+          'feedback_submission': {
+            bgColor: '#f59e0b',
+            icon: 'bi-chat-dots',
+            title: 'Feedback Received'
+          },
+          'profile_update': {
+            bgColor: '#8b5cf6',
+            icon: 'bi-person-gear',
+            title: 'Profile Updated'
+          },
+          'password_change': {
+            bgColor: '#ef4444',
+            icon: 'bi-key',
+            title: 'Password Changed'
+          },
+          'account_deactivation': {
+            bgColor: '#ef4444',
+            icon: 'bi-person-x',
+            title: 'Account Deactivated'
+          }
+        };
+        
+        return configs[type] || configs['info'];
+      }
+
+      // Function to remove toast with animation
+      function removeToast(toast) {
+        if (toast && toast.parentNode) {
+          toast.style.transform = 'translateX(100%)';
+          toast.style.opacity = '0';
+          
+          setTimeout(() => {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+              console.log("   🗑️ Toast notification removed with animation");
+            }
+          }, 300);
+        }
       }
 
       // Make functions globally available
