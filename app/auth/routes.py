@@ -281,7 +281,9 @@ def get_current_user():
                 'name': user.name,
                 'role': user.role,
                 'avatar_filename': user.avatar_filename,
-                'has_submitted_feedback': user.has_submitted_feedback
+                'has_submitted_feedback': user.has_submitted_feedback,
+                'approval_status': user.approval_status,
+                'has_submitted_first_feedback': user.has_submitted_first_feedback
             }
         }), 200
         

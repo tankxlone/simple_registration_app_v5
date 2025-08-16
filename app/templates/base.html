@@ -421,6 +421,14 @@
             const data = await response.json();
             console.log("✅ User authenticated:", data.user.name);
 
+            // Check if user needs to submit first feedback
+            if (data.user.approval_status === 'approved' && !data.user.has_submitted_first_feedback) {
+              console.log("⚠️ User needs to submit first feedback, redirecting...");
+              // Redirect to feedback submission page
+              window.location.href = '/feedback/submit';
+              return;
+            }
+
             // Update navbar for authenticated user
             updateNavbarForAuth(data);
 
