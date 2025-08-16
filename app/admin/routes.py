@@ -130,6 +130,8 @@ def manage_users():
                     'name': user.name,
                     'role': user.role,
                     'is_active': user.is_active,
+                    'approval_status': user.approval_status,
+                    'has_submitted_first_feedback': user.has_submitted_first_feedback,
                     'created_at': user.created_at.strftime('%Y-%m-%d'),
                     'feedback_count': user.feedback.count()
                 })
@@ -152,6 +154,8 @@ def manage_users():
                 'name': user.name,
                 'role': user.role,
                 'is_active': user.is_active,
+                'approval_status': user.approval_status,
+                'has_submitted_first_feedback': user.has_submitted_first_feedback,
                 'created_at': user.created_at.strftime('%Y-%m-%d'),
                 'feedback_count': user.feedback.count()
             })
@@ -255,6 +259,72 @@ def change_user_role(user_id):
         db.session.rollback()
         current_app.logger.error(f"User role change error: {e}")
         return jsonify({'error': 'Failed to change user role'}), 500
+
+@bp.route('/users/<string:user_id>/approve', methods=['POST'])
+@jwt_required()
+@admin_required
+def approve_user(user_id):
+    """Approve a pending user account"""
+    try:
+        user = User.query.get_or_404(user_id)
+        
+        if user.approval_status != 'pending':
+            return jsonify({'error': 'User is not pending approval'}), 400
+        
+        user.approval_status = 'approved'
+        db.session.commit()
+        
+        # Create notification for user approval
+        from app.services.notification_service import send_admin_notification
+        send_admin_notification(
+            message=f"User {user.name} ({user.email}) has been approved.",
+            type='user_approval',
+            user_id=user.id,
+            event_data={'email': user.email, 'name': user.name, 'action': 'approved'}
+        )
+        
+        return jsonify({
+            'message': f"User {user.name} has been approved successfully",
+            'approval_status': 'approved'
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"User approval error: {e}")
+        return jsonify({'error': 'Failed to approve user'}), 500
+
+@bp.route('/users/<string:user_id>/reject', methods=['POST'])
+@jwt_required()
+@admin_required
+def reject_user(user_id):
+    """Reject a pending user account"""
+    try:
+        user = User.query.get_or_404(user_id)
+        
+        if user.approval_status != 'pending':
+            return jsonify({'error': 'User is not pending approval'}), 400
+        
+        user.approval_status = 'rejected'
+        db.session.commit()
+        
+        # Create notification for user rejection
+        from app.services.notification_service import send_admin_notification
+        send_admin_notification(
+            message=f"User {user.name} ({user.email}) has been rejected.",
+            type='user_rejection',
+            user_id=user.id,
+            event_data={'email': user.email, 'name': user.name, 'action': 'rejected'}
+        )
+        
+        return jsonify({
+            'message': f"User {user.name} has been rejected",
+            'approval_status': 'rejected'
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"User rejection error: {e}")
+        return jsonify({'error': 'Failed to reject user'}), 500
 
 @bp.route('/feedback')
 @jwt_required()
