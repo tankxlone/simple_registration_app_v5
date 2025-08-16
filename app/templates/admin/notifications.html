@@ -314,19 +314,28 @@ Dashboard{% endblock %} {% block content %}
     }, 500); // 500ms delay
 
     // Event listeners for filters
-    document
-      .getElementById("unread-only")
-      .addEventListener("change", function () {
+    const unreadOnlyCheckbox = document.getElementById("unread-only");
+    const eventTypeFilter = document.getElementById("event-type-filter");
+    
+    if (unreadOnlyCheckbox) {
+      unreadOnlyCheckbox.addEventListener("change", function () {
+        console.log("🔄 Unread filter changed:", this.checked);
         currentFilters.unread_only = this.checked;
         loadNotificationsMain(1); // Reset to first page when filtering
       });
+    } else {
+      console.error("❌ Unread-only checkbox not found!");
+    }
 
-    document
-      .getElementById("event-type-filter")
-      .addEventListener("change", function () {
+    if (eventTypeFilter) {
+      eventTypeFilter.addEventListener("change", function () {
+        console.log("🔄 Event type filter changed:", this.value);
         currentFilters.event_type = this.value;
         loadNotificationsMain(1); // Reset to first page when filtering
       });
+    } else {
+      console.error("❌ Event type filter not found!");
+    }
   }
 
   async function loadNotificationStats() {

@@ -468,11 +468,15 @@ def manage_notifications():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 20, type=int)
         unread_only = request.args.get('unread_only', 'false').lower() == 'true'
+        notification_type = request.args.get('type', '').strip()  # Add type filter support
         
         query = Notification.query
         
         if unread_only:
             query = query.filter_by(read=False)
+        
+        if notification_type:  # Apply type filter if specified
+            query = query.filter_by(type=notification_type)
         
         notifications_pagination = query.order_by(Notification.timestamp.desc())\
             .paginate(page=page, per_page=per_page, error_out=False)
