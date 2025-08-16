@@ -821,9 +821,18 @@
           
           // Handle different timestamp formats
           if (typeof timestamp === 'string') {
-            // Remove "IST" suffix if present
-            const cleanTimestamp = timestamp.replace(/\s+IST$/, '');
-            date = new Date(cleanTimestamp);
+            // Handle IST timestamps properly
+            if (timestamp.includes('IST')) {
+              // Parse IST timestamp correctly
+              const cleanTimestamp = timestamp.replace(/\s+IST$/, '');
+              // Add IST timezone offset (+5:30)
+              const istOffset = 5.5 * 60 * 60 * 1000; // 5.5 hours in milliseconds
+              date = new Date(cleanTimestamp);
+              // Adjust for IST timezone
+              date = new Date(date.getTime() + istOffset);
+            } else {
+              date = new Date(timestamp);
+            }
           } else if (timestamp instanceof Date) {
             date = timestamp;
           } else {
@@ -863,6 +872,14 @@
       function initializeSocketIO() {
         try {
           console.log("🔌 Initializing Socket.IO connection...");
+          
+          // Check if Socket.IO is available
+          if (typeof io === 'undefined') {
+            console.error("❌ Socket.IO not available, falling back to polling");
+            startPollingForUpdates();
+            return;
+          }
+          
           socket = io();
 
           socket.on("connect", () => {
@@ -874,6 +891,8 @@
 
           socket.on("disconnect", () => {
             console.log("❌ Disconnected from Socket.IO server");
+            // Fall back to polling when WebSocket disconnects
+            startPollingForUpdates();
           });
 
           socket.on("new_notification", (data) => {
@@ -882,6 +901,8 @@
             if (data.unread_count !== undefined) {
               updateNotificationBadge(data.unread_count);
             }
+            // Reload notifications to show the new one
+            loadNotifications();
             // Show toast notification
             console.log("   Showing toast notification...");
             showToastNotification(data.message, "info");
@@ -899,9 +920,54 @@
               console.log("   ❌ Failed to join admin room");
             }
           });
+
+          socket.on("connect_error", (error) => {
+            console.error("❌ Socket.IO connection error:", error);
+            // Fall back to polling on connection error
+            startPollingForUpdates();
+          });
+
         } catch (error) {
           console.error("Failed to initialize Socket.IO:", error);
+          // Fall back to polling on any error
+          startPollingForUpdates();
         }
+      }
+
+      // Fallback polling mechanism for real-time updates
+      function startPollingForUpdates() {
+        console.log("🔄 Starting fallback polling for real-time updates...");
+        
+        // Clear any existing polling interval
+        if (window.pollingInterval) {
+          clearInterval(window.pollingInterval);
+        }
+        
+        // Poll for updates every 10 seconds
+        window.pollingInterval = setInterval(async () => {
+          try {
+            console.log("🔄 Polling for new notifications...");
+            const response = await fetch("/admin/api/notifications/stats", {
+              credentials: "include",
+            });
+            
+            if (response.ok) {
+              const data = await response.json();
+              const currentUnreadCount = parseInt(document.getElementById("notification-badge")?.textContent || "0");
+              
+              // If unread count changed, reload notifications
+              if (data.unread_count !== currentUnreadCount) {
+                console.log(`🔄 Unread count changed: ${currentUnreadCount} → ${data.unread_count}`);
+                updateNotificationBadge(data.unread_count);
+                loadNotifications();
+              }
+            }
+          } catch (error) {
+            console.error("❌ Polling error:", error);
+          }
+        }, 10000); // 10 seconds
+        
+        console.log("✅ Fallback polling started successfully");
       }
 
       function showToastNotification(message, type) {
