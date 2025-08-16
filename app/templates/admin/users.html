@@ -255,22 +255,24 @@ block content %}
             </td>
             <td>${new Date(user.created_at).toLocaleDateString()}</td>
             <td>
-                <div class="btn-group btn-group-sm" role="group">
-                    <button class="btn btn-outline" onclick="editUser('${
+                <div class="btn-group" role="group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="editUser('${
                       user.id
-                    }')">
+                    }')" title="Edit User">
                         <i class="bi bi-pencil"></i>
                     </button>
-                    <button class="btn btn-outline" onclick="toggleUserStatus('${
+                    <button class="btn btn-outline-warning btn-sm" onclick="toggleUserStatus('${
                       user.id
-                    }', ${user.is_active})">
+                    }', ${user.is_active})" title="${
+          user.is_active ? "Deactivate User" : "Activate User"
+        }">
                         <i class="bi bi-${
-                          user.is_active ? "pause" : "play"
+                          user.is_active ? "pause-circle" : "play-circle"
                         }"></i>
                     </button>
-                    <button class="btn btn-outline" onclick="changeUserRole('${
+                    <button class="btn btn-outline-info btn-sm" onclick="changeUserRole('${
                       user.id
-                    }', '${user.role}')">
+                    }', '${user.role}')" title="Change User Role">
                         <i class="bi bi-shield"></i>
                     </button>
                 </div>
@@ -355,7 +357,7 @@ block content %}
   async function editUser(userId) {
     try {
       // Find user data from the global users array
-      const user = users.find(u => u.id === userId);
+      const user = users.find((u) => u.id === userId);
       if (!user) {
         App.showFlashMessage("User not found", "danger");
         return;

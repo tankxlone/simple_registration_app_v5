@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}Feedback Management System{% endblock %}</title>
+    <title>
+      {% block title %}BISAG Feedback Management System{% endblock %}
+    </title>
 
     <!-- Bootstrap CSS -->
     <link
@@ -67,9 +69,15 @@
     <nav class="navbar navbar-expand-lg sticky-top">
       <div class="container">
         <!-- Brand -->
-        <a class="navbar-brand" href="{{ url_for('main.index') }}">
-          <i class="bi bi-chat-square-heart-fill me-2"></i>
-          FeedbackHub
+        <a
+          class="navbar-brand d-flex align-items-center"
+          href="{{ url_for('main.index') }}"
+        >
+          <img
+            src="{{ url_for('static', filename='bisag_logo.png') }}"
+            alt="BISAG Logo"
+            height="40"
+          />
         </a>
 
         <!-- Mobile Toggle -->
@@ -311,7 +319,7 @@
         <div class="row">
           <div class="col-md-6">
             <p class="mb-0 text-muted">
-              &copy; 2025 FeedbackHub. All rights reserved.
+              &copy; 2025 BISAG. All rights reserved.
             </p>
           </div>
           <div class="col-md-6 text-md-end">
