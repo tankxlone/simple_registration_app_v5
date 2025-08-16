@@ -88,44 +88,21 @@ def register():
                 event_data={'email': email, 'name': name}
             )
             
-            # Create tokens
-            access_token = create_access_token(identity=user.id)
-            refresh_token = create_refresh_token(identity=user.id)
+            # Don't create tokens - user needs approval first
+            # Don't set cookies - user needs approval first
             
             response = make_response(jsonify({
-                'message': 'Registration successful! Welcome aboard!',
+                'message': 'Registration successful! Your account is pending admin approval. You will be able to login once approved.',
                 'user': {
                     'id': user.id,
                     'email': user.email,
                     'name': user.name,
-                    'role': user.role
+                    'role': user.role,
+                    'approval_status': 'pending'
                 },
                 'recovery_codes': recovery_codes,  # Include recovery codes
-                'redirect': '/feedback/welcome'  # Redirect to welcome feedback form
+                'redirect': '/auth/login'  # Redirect to login page to wait for approval
             }))
-            
-            # Set secure cookies (secure=False for HTTP development, httponly=False for JS access)
-            response.set_cookie(
-                'access_token_cookie',
-                access_token,
-                httponly=False,  # Set to False so JavaScript can read cookies
-                secure=False,  # Set to False for HTTP development
-                samesite='Lax',
-                max_age=3600,  # 1 hour
-                domain=None,  # Use current domain
-                path='/'
-            )
-            
-            response.set_cookie(
-                'refresh_token_cookie',
-                refresh_token,
-                httponly=False,  # Set to False so JavaScript can read cookies
-                secure=False,  # Set to False for HTTP development
-                samesite='Lax',
-                max_age=30*24*3600,  # 30 days
-                domain=None,  # Use current domain
-                path='/'
-            )
             
             return response, 201
             
@@ -168,6 +145,13 @@ def login():
         if user and user.check_password(password):
             if not user.is_active:
                 return jsonify({'error': 'Account is deactivated'}), 403
+            
+            # Check approval status
+            if user.is_pending():
+                return jsonify({'error': 'Account pending approval. Please wait for admin to approve your account.'}), 403
+            
+            if user.is_rejected():
+                return jsonify({'error': 'Account has been rejected. Please contact admin for more information.'}), 403
             
             # Create notification for user login
             from app.services.notification_service import send_admin_notification
@@ -398,6 +382,35 @@ def recovery():
         }), 200
     
     return render_template('auth/recovery.html')
+
+@bp.route('/api/user/status', methods=['GET'])
+@jwt_required()
+def check_user_status():
+    """Check user status and determine if first feedback is needed"""
+    try:
+        user_id = get_jwt_identity()
+        user = User.query.get(user_id)
+        
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        
+        # Check if user needs to submit first feedback
+        if user.needs_first_feedback():
+            return jsonify({
+                'needs_first_feedback': True,
+                'message': 'Please submit your first feedback to continue.',
+                'redirect': '/feedback/submit'
+            }), 200
+        
+        # User can access the system normally
+        return jsonify({
+            'needs_first_feedback': False,
+            'can_access_system': True,
+            'message': 'User can access system normally.'
+        }), 200
+        
+    except Exception as e:
+        return jsonify({'error': 'Failed to check user status'}), 500
 
 @bp.route('/api/recovery/check-email', methods=['POST'])
 def check_recovery_email():
