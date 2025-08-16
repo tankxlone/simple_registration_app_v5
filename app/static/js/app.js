@@ -13,8 +13,6 @@ const App = {
     this.initFormEnhancements();
   },
 
-  
-
   /**
    * Initialize flash message system
    */
@@ -118,7 +116,7 @@ const App = {
 
     if (!isValid) {
       event.preventDefault();
-      this.showFlashMessage("Please fill in all required fields", "warning");
+      this.showFlashMessage("Please fill in all required fields", "danger");
     }
   },
 
@@ -129,47 +127,46 @@ const App = {
     this.clearFieldError(field);
 
     const errorDiv = document.createElement("div");
-    errorDiv.className = "field-error";
+    errorDiv.className = "invalid-feedback";
     errorDiv.textContent = message;
-    errorDiv.style.color = "var(--accent-danger)";
-    errorDiv.style.fontSize = "0.75rem";
-    errorDiv.style.marginTop = "0.25rem";
 
+    field.classList.add("is-invalid");
     field.parentNode.appendChild(errorDiv);
-    field.style.borderColor = "var(--accent-danger)";
   },
 
   /**
    * Clear field-specific error
    */
   clearFieldError: function (field) {
-    const existingError = field.parentNode.querySelector(".field-error");
-    if (existingError) {
-      existingError.remove();
+    field.classList.remove("is-invalid");
+    const errorDiv = field.parentNode.querySelector(".invalid-feedback");
+    if (errorDiv) {
+      errorDiv.remove();
     }
-    field.style.borderColor = "";
   },
 
   /**
    * Show flash message
    */
   showFlashMessage: function (message, type = "info") {
-    const flashContainer = document.getElementById("flash-messages");
-    if (!flashContainer) return;
-
     const alertDiv = document.createElement("div");
     alertDiv.className = `alert alert-${type} fade-in`;
     alertDiv.innerHTML = `
-            <i class="bi bi-${this.getAlertIcon(type)}"></i>
-            <span>${message}</span>
-            <button type="button" class="alert-close ms-auto" aria-label="Close">
-                <i class="bi bi-x"></i>
-            </button>
-        `;
+      <i class="bi bi-${this.getAlertIcon(type)}"></i>
+      <span>${message}</span>
+      <button type="button" class="alert-close ms-auto" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    `;
 
-    flashContainer.appendChild(alertDiv);
+    // Insert at the top of the main content area
+    const mainContent =
+      document.querySelector("main") ||
+      document.querySelector(".container") ||
+      document.body;
+    mainContent.insertBefore(alertDiv, mainContent.firstChild);
 
-    // Auto-remove after 5 seconds
+    // Auto-hide after 5 seconds
     setTimeout(() => {
       this.fadeOut(alertDiv);
     }, 5000);
@@ -182,7 +179,7 @@ const App = {
     const icons = {
       success: "check-circle",
       danger: "exclamation-triangle",
-      warning: "exclamation-triangle",
+      warning: "exclamation-circle",
       info: "info-circle",
     };
     return icons[type] || "info-circle";
@@ -257,13 +254,13 @@ const App = {
       loadingOverlay.id = "loading-overlay";
       loadingOverlay.className = "loading-overlay";
       loadingOverlay.innerHTML = `
-                <div class="loading-spinner">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <div class="mt-2 text-muted">Loading...</div>
-                </div>
-            `;
+        <div class="loading-spinner">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <div class="mt-2 text-muted">Loading...</div>
+        </div>
+      `;
       document.body.appendChild(loadingOverlay);
     }
     loadingOverlay.style.display = "flex";

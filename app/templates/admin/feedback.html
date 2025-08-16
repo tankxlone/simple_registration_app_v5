@@ -1,5 +1,4 @@
-{% extends "base.html" %}
-{% block title %}Manage Feedback - Admin{% endblock %}
+{% extends "base.html" %} {% block title %}Manage Feedback - Admin{% endblock %}
 {% block content %}
 <div class="container-fluid">
   <!-- Page Header -->
@@ -135,8 +134,11 @@
             <div class="form-control-plaintext" id="edit-feedback-text"></div>
           </div>
           <div class="mb-3">
-            <label class="form-label">AI Sentiment</label>
-            <div class="form-control-plaintext" id="edit-ai-sentiment"></div>
+            <label class="form-label">Current AI Sentiment</label>
+            <div
+              class="form-control-plaintext"
+              id="edit-current-sentiment"
+            ></div>
           </div>
           <div class="mb-3">
             <label for="edit-corrected-sentiment" class="form-label"
@@ -147,10 +149,13 @@
               <option value="negative">Negative</option>
               <option value="neutral">Neutral</option>
             </select>
+            <small class="form-text text-muted"
+              >Select the correct sentiment for this feedback</small
+            >
           </div>
           <div class="mb-3">
             <label for="edit-confidence" class="form-label"
-              >Confidence (0-1)</label
+              >Confidence Score (0.0 - 1.0)</label
             >
             <input
               type="number"
@@ -159,9 +164,13 @@
               min="0"
               max="1"
               step="0.1"
-              value="1.0"
+              value="0.8"
               required
             />
+            <small class="form-text text-muted"
+              >How confident are you in this correction? (0.0 = not confident,
+              1.0 = very confident)</small
+            >
           </div>
         </form>
       </div>
@@ -180,30 +189,45 @@
     </div>
   </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
+{% endblock %} {% block extra_js %}
 <script>
   let currentPage = 1;
   const feedbackPerPage = 10;
+  let allFeedback = []; // Store all feedback data locally
 
   document.addEventListener("DOMContentLoaded", function () {
+    // Initialize feedback system
     loadFeedback();
 
     // Search functionality
-    document
-      .getElementById("search-feedback")
-      .addEventListener("input", function () {
+    const searchInput = document.getElementById("search-feedback");
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
         clearTimeout(this.searchTimeout);
         this.searchTimeout = setTimeout(() => {
           searchFeedback();
         }, 500);
       });
+
+      searchInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          searchFeedback();
+        }
+      });
+    }
+
+    // Sentiment filter functionality
+    const sentimentFilter = document.getElementById("sentiment-filter");
+    if (sentimentFilter) {
+      sentimentFilter.addEventListener("change", filterBySentiment);
+    }
   });
 
   async function loadFeedback(page = 1, sentiment = "", search = "") {
     try {
-      App.showLoading();
+      if (typeof App !== "undefined" && App.showLoading) {
+        App.showLoading();
+      }
 
       const sentimentParam = sentiment
         ? `&sentiment=${encodeURIComponent(sentiment)}`
@@ -218,19 +242,26 @@
 
       if (response.ok) {
         const data = await response.json();
-        displayFeedback(data.feedback || []);
+        allFeedback = data.feedback || []; // Store feedback data locally
+        displayFeedback(allFeedback);
         setupPagination(data.total || 0, page);
       } else {
-        App.showFlashMessage("Failed to load feedback", "danger");
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage("Failed to load feedback", "danger");
+        }
       }
     } catch (error) {
       console.error("Failed to load feedback:", error);
-      App.showFlashMessage(
-        "An error occurred while loading feedback",
-        "danger"
-      );
+      if (typeof App !== "undefined" && App.showFlashMessage) {
+        App.showFlashMessage(
+          "An error occurred while loading feedback",
+          "danger"
+        );
+      }
     } finally {
-      App.hideLoading();
+      if (typeof App !== "undefined" && App.hideLoading) {
+        App.hideLoading();
+      }
     }
   }
 
@@ -286,27 +317,32 @@
                 )}%</small>
             </td>
             <td>
+                <span class="badge bg-${getSentimentColor(
+                  item.admin_corrected_label || item.sentiment
+                )}">
+                    ${item.admin_corrected_label || "Not corrected"}
+                </span>
                 ${
-                  item.admin_corrected_label
-                    ? `<span class="badge bg-${getSentimentColor(
-                        item.admin_corrected_label
-                      )}">
-                        ${item.admin_corrected_label}
-                    </span>`
-                    : '<span class="text-muted">Not corrected</span>'
+                  item.is_corrected
+                    ? '<br><small class="text-success">✓ Corrected</small>'
+                    : ""
                 }
             </td>
-            <td>${new Date(item.created_at).toLocaleDateString()}</td>
             <td>
-                <div class="btn-group btn-group-sm" role="group">
-                    <button class="btn btn-outline" onclick="editSentiment(${
+                <small class="text-muted">
+                    ${new Date(item.created_at).toLocaleDateString()}
+                </small>
+            </td>
+            <td>
+                <div class="btn-group" role="group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="editSentiment('${
                       item.id
-                    })">
-                        <i class="bi bi-pencil"></i> Correct
+                    }')">
+                        <i class="bi bi-pencil"></i>
                     </button>
-                    <button class="btn btn-outline" onclick="deleteFeedback(${
+                    <button class="btn btn-outline-danger btn-sm" onclick="deleteFeedback('${
                       item.id
-                    })">
+                    }')">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
@@ -332,16 +368,12 @@
   }
 
   function getSentimentColor(sentiment) {
-    switch (sentiment) {
-      case "positive":
-        return "success";
-      case "negative":
-        return "danger";
-      case "neutral":
-        return "secondary";
-      default:
-        return "secondary";
-    }
+    const colors = {
+      positive: "success",
+      negative: "danger",
+      neutral: "secondary",
+    };
+    return colors[sentiment] || "secondary";
   }
 
   function setupPagination(total, currentPage) {
@@ -354,32 +386,43 @@
     }
 
     let html = "";
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
 
     // Previous button
     html += `
-        <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
-            <a class="page-link" href="#" onclick="loadFeedback(${
-              currentPage - 1
-            })">Previous</a>
-        </li>
+      <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
+        <a class="page-link" href="#" onclick="loadFeedback(${
+          currentPage - 1
+        })" ${currentPage === 1 ? 'tabindex="-1"' : ""}>
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
     `;
 
     // Page numbers
-    for (let i = 1; i <= totalPages; i++) {
-      if (i === currentPage) {
-        html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
-      } else {
-        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadFeedback(${i})">${i}</a></li>`;
-      }
+    for (let i = startPage; i <= endPage; i++) {
+      html += `
+        <li class="page-item ${i === currentPage ? "active" : ""}">
+          <a class="page-link" href="#" onclick="loadFeedback(${i})">${i}</a>
+        </li>
+      `;
     }
 
     // Next button
     html += `
-        <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
-            <a class="page-link" href="#" onclick="loadFeedback(${
-              currentPage + 1
-            })">Next</a>
-        </li>
+      <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
+        <a class="page-link" href="#" onclick="loadFeedback(${
+          currentPage + 1
+        })" ${currentPage === totalPages ? 'tabindex="-1"' : ""}>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
     `;
 
     pagination.innerHTML = html;
@@ -387,79 +430,57 @@
 
   function searchFeedback() {
     const searchTerm = document.getElementById("search-feedback").value.trim();
-    currentPage = 1; // Reset to first page when searching
     loadFeedback(1, "", searchTerm);
   }
 
-  // Add event listener for search input
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("search-feedback");
-    if (searchInput) {
-      // Search on input with debouncing
-      let searchTimeout;
-      searchInput.addEventListener("input", function () {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-          searchFeedback();
-        }, 300); // Wait 300ms after user stops typing
-      });
-
-      // Also search on Enter key
-      searchInput.addEventListener("keypress", function (e) {
-        if (e.key === "Enter") {
-          searchFeedback();
-        }
-      });
-    }
-  });
-
   function filterBySentiment() {
     const sentiment = document.getElementById("sentiment-filter").value;
-    currentPage = 1; // Reset to first page when filtering
-    loadFeedback(1, sentiment);
+    loadFeedback(1, sentiment, "");
   }
-
-  // Add event listener for sentiment filter
-  document.addEventListener("DOMContentLoaded", function () {
-    const sentimentFilter = document.getElementById("sentiment-filter");
-    if (sentimentFilter) {
-      sentimentFilter.addEventListener("change", filterBySentiment);
-    }
-  });
 
   async function editSentiment(feedbackId) {
     try {
-      const response = await fetch(`/admin/feedback/${feedbackId}`, {
-        credentials: "include",
-      });
+      // Find feedback data from local storage instead of making API call
+      const feedback = allFeedback.find((item) => item.id === feedbackId);
 
-      if (response.ok) {
-        const feedback = await response.json();
-
-        document.getElementById("edit-feedback-id").value = feedback.id;
-        document.getElementById("edit-feedback-text").textContent =
-          feedback.text;
-        document.getElementById("edit-ai-sentiment").textContent = `${
-          feedback.sentiment_label
-        } (${(feedback.confidence * 100).toFixed(1)}%)`;
-        document.getElementById("edit-corrected-sentiment").value =
-          feedback.corrected_sentiment || feedback.sentiment_label;
-        document.getElementById("edit-confidence").value =
-          feedback.corrected_confidence || feedback.confidence;
-
-        const modal = new bootstrap.Modal(
-          document.getElementById("editSentimentModal")
-        );
-        modal.show();
-      } else {
-        App.showFlashMessage("Failed to load feedback details", "danger");
+      if (!feedback) {
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage("Feedback not found", "danger");
+        }
+        return;
       }
+
+      // Populate modal with local data
+      document.getElementById("edit-feedback-id").value = feedback.id;
+      document.getElementById("edit-feedback-text").textContent = feedback.text;
+      document.getElementById("edit-current-sentiment").textContent = `${
+        feedback.sentiment
+      } (${(feedback.confidence * 100).toFixed(1)}%)`;
+
+      // Set corrected sentiment to current corrected value or original sentiment
+      const correctedSentiment =
+        feedback.admin_corrected_label || feedback.sentiment;
+      document.getElementById("edit-corrected-sentiment").value =
+        correctedSentiment;
+
+      // Set confidence to current corrected confidence or default
+      const correctedConfidence =
+        feedback.admin_corrected_score || feedback.confidence || 0.8;
+      document.getElementById("edit-confidence").value = correctedConfidence;
+
+      // Show modal
+      const modal = new bootstrap.Modal(
+        document.getElementById("editSentimentModal")
+      );
+      modal.show();
     } catch (error) {
       console.error("Failed to load feedback details:", error);
-      App.showFlashMessage(
-        "An error occurred while loading feedback details",
-        "danger"
-      );
+      if (typeof App !== "undefined" && App.showFlashMessage) {
+        App.showFlashMessage(
+          "An error occurred while loading feedback details",
+          "danger"
+        );
+      }
     }
   }
 
@@ -484,27 +505,38 @@
       });
 
       if (response.ok) {
-        App.showFlashMessage(
-          "Sentiment correction saved successfully!",
-          "success"
-        );
-        bootstrap.Modal.getInstance(
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage(
+            "Sentiment correction saved successfully!",
+            "success"
+          );
+        }
+
+        // Hide modal
+        const modal = bootstrap.Modal.getInstance(
           document.getElementById("editSentimentModal")
-        ).hide();
+        );
+        modal.hide();
+
+        // Reload feedback
         loadFeedback(currentPage);
       } else {
         const data = await response.json();
-        App.showFlashMessage(
-          data.error || "Failed to save sentiment correction",
-          "danger"
-        );
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage(
+            data.error || "Failed to save sentiment correction",
+            "danger"
+          );
+        }
       }
     } catch (error) {
       console.error("Failed to save sentiment correction:", error);
-      App.showFlashMessage(
-        "An error occurred while saving sentiment correction",
-        "danger"
-      );
+      if (typeof App !== "undefined" && App.showFlashMessage) {
+        App.showFlashMessage(
+          "An error occurred while saving sentiment correction",
+          "danger"
+        );
+      }
     }
   }
 
@@ -524,28 +556,32 @@
       });
 
       if (response.ok) {
-        App.showFlashMessage("Feedback deleted successfully!", "success");
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage("Feedback deleted successfully!", "success");
+        }
         loadFeedback(currentPage);
       } else {
         const data = await response.json();
-        App.showFlashMessage(
-          data.error || "Failed to delete feedback",
-          "danger"
-        );
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage(
+            data.error || "Failed to delete feedback",
+            "danger"
+          );
+        }
       }
     } catch (error) {
       console.error("Failed to delete feedback:", error);
-      App.showFlashMessage(
-        "An error occurred while deleting feedback",
-        "danger"
-      );
+      if (typeof App !== "undefined" && App.showFlashMessage) {
+        App.showFlashMessage(
+          "An error occurred while deleting feedback",
+          "danger"
+        );
+      }
     }
   }
 
   async function exportFeedback() {
     try {
-      App.showLoading();
-
       const response = await fetch("/admin/export-feedback", {
         credentials: "include",
       });
@@ -555,28 +591,28 @@
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "feedback_data.csv";
+        a.download = "feedback-export.csv";
         document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-
-        App.showFlashMessage("Feedback data exported successfully!", "success");
+        window.URL.revokeObjectURL(url);
       } else {
         const data = await response.json();
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage(
+            data.error || "Failed to export feedback",
+            "danger"
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Failed to export feedback:", error);
+      if (typeof App !== "undefined" && App.showFlashMessage) {
         App.showFlashMessage(
-          data.error || "Failed to export feedback data",
+          "An error occurred while exporting feedback",
           "danger"
         );
       }
-    } catch (error) {
-      console.error("Export error:", error);
-      App.showFlashMessage(
-        "An error occurred while exporting feedback data",
-        "danger"
-      );
-    } finally {
-      App.hideLoading();
     }
   }
 </script>

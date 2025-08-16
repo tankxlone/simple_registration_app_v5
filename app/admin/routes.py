@@ -400,6 +400,25 @@ def correct_feedback_sentiment(feedback_id):
         current_app.logger.error(f"Sentiment correction error: {e}")
         return jsonify({'error': 'Failed to correct sentiment'}), 500
 
+@bp.route('/feedback/<string:feedback_id>', methods=['DELETE'])
+@jwt_required()
+@admin_required
+def delete_feedback(feedback_id):
+    """Delete feedback entry"""
+    try:
+        feedback = Feedback.query.get_or_404(feedback_id)
+        
+        # Delete the feedback
+        db.session.delete(feedback)
+        db.session.commit()
+        
+        return jsonify({'message': 'Feedback deleted successfully'}), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"Feedback deletion error: {e}")
+        return jsonify({'error': 'Failed to delete feedback'}), 500
+
 @bp.route('/export/feedback.csv')
 @jwt_required()
 @admin_required
