@@ -422,9 +422,6 @@
         console.log("🔌 Socket.IO initialization called");
         
         console.log("✅ Notification system initialized successfully");
-        
-        // Add test notification button for development/testing
-        addTestNotificationButton();
       }
 
       // Update navbar based on authentication state
@@ -887,129 +884,6 @@
             console.log("   🗑️ Toast notification auto-removed");
           }
         }, 5000);
-      }
-
-      // Test notification function for development/testing
-      async function testLiveNotification() {
-        try {
-          console.log("🧪 Testing live notification...");
-          
-          // First, test WebSocket connection
-          console.log("   🔌 Testing WebSocket connection...");
-          if (!socket || !socket.connected) {
-            console.error("   ❌ WebSocket not connected! Socket:", socket);
-            console.error("   ❌ Socket connected status:", socket?.connected);
-            showToastNotification("❌ WebSocket not connected!", "error");
-            return;
-          }
-          console.log("   ✅ WebSocket is connected");
-          console.log("   📡 Socket ID:", socket.id);
-          
-          // Use backend test endpoint to create real notification
-          console.log("   📡 Calling backend test endpoint...");
-          const response = await fetch("/admin/api/notifications/test", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json"
-            }
-          });
-          
-          if (response.ok) {
-            const data = await response.json();
-            console.log("   ✅ Backend test notification created:", data);
-            console.log("   🔔 WebSocket should emit new_notification event...");
-            console.log("   📊 New unread count:", data.unread_count);
-            
-            // Wait a moment for WebSocket event
-            console.log("   ⏳ Waiting for WebSocket event...");
-            setTimeout(() => {
-              console.log("   🔍 Checking if WebSocket event was received...");
-              // Check if notification badge was updated
-              const badge = document.getElementById("notification-badge");
-              if (badge && badge.textContent == data.unread_count) {
-                console.log("   ✅ WebSocket event received and processed!");
-              } else {
-                console.log("   ❌ WebSocket event not received or processed");
-                console.log("   🔍 Badge content:", badge?.textContent);
-                console.log("   🔍 Expected count:", data.unread_count);
-              }
-            }, 2000);
-            
-          } else {
-            console.error("   ❌ Backend test failed:", response.status);
-            const errorData = await response.json();
-            console.error("   Error details:", errorData);
-            
-            // Fallback: show manual test notification
-            console.log("   🔄 Falling back to manual test...");
-            const testNotification = {
-              id: 'test-' + Date.now(),
-              message: '🧪 Manual test notification - ' + new Date().toLocaleTimeString(),
-              type: 'info',
-              timestamp: new Date().toISOString(),
-              user_id: 'test-user',
-              event_data: { test: true, timestamp: Date.now() }
-            };
-            
-            // Manually update badge and show toast
-            const currentBadge = document.getElementById("notification-badge");
-            if (currentBadge) {
-              const currentCount = parseInt(currentBadge.textContent || "0");
-              const newCount = currentCount + 1;
-              currentBadge.textContent = newCount;
-              currentBadge.style.display = "flex";
-              console.log(`   ✅ Badge updated: ${currentCount} → ${newCount}`);
-            }
-            
-            showToastNotification(testNotification.message, testNotification.type);
-          }
-          
-          console.log("   ✅ Test notification completed!");
-          
-        } catch (error) {
-          console.error("❌ Error testing live notification:", error);
-          
-          // Fallback: show error notification
-          showToastNotification("❌ Test failed: " + error.message, "error");
-        }
-      }
-
-      // Add test button to the page for easy testing
-      function addTestNotificationButton() {
-        try {
-          // Check if button already exists
-          if (document.getElementById('test-notification-btn')) {
-            return;
-          }
-          
-          // Create test button
-          const testBtn = document.createElement('button');
-          testBtn.id = 'test-notification-btn';
-          testBtn.className = 'btn btn-warning btn-sm position-fixed';
-          testBtn.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            z-index: 9998;
-            font-size: 12px;
-            padding: 8px 12px;
-            border-radius: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-          `;
-          testBtn.innerHTML = '🧪 Test Live Notification';
-          testBtn.title = 'Click to test real-time notification functionality';
-          
-          // Add click event
-          testBtn.addEventListener('click', testLiveNotification);
-          
-          // Add to page
-          document.body.appendChild(testBtn);
-          console.log("✅ Test notification button added to page");
-          
-        } catch (error) {
-          console.error("❌ Error adding test button:", error);
-        }
       }
 
       // Make functions globally available

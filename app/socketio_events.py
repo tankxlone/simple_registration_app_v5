@@ -64,30 +64,22 @@ def handle_disconnect():
 @socketio.on('join_admin_room')
 def handle_join_admin_room():
     """Handle admin user joining admin room"""
-    print(f"🔌 DEBUG: join_admin_room event received from client")
     access_token = request.cookies.get('access_token_cookie')
     
     if access_token:
         try:
             payload = decode_token(access_token)
             user_id = payload.get('sub')
-            print(f"🔌 DEBUG: User ID from token: {user_id}")
             
             if user_id:
                 user = User.query.get(user_id)
-                print(f"🔌 DEBUG: User found: {user.name if user else 'None'}, Role: {user.role if user else 'None'}")
                 if user and user.is_admin():
-                    print(f"🔌 DEBUG: User is admin, joining room: role_admin")
                     join_room('role_admin')
-                    print(f"🔌 DEBUG: User {user.name} successfully joined room: role_admin")
                     emit('room_joined', {'room': 'role_admin', 'status': 'success'})
                     return
-                else:
-                    print(f"🔌 DEBUG: User is not admin or not found")
         except Exception as e:
-            print(f"🔌 DEBUG: Error joining admin room: {e}")
+            print(f"Error joining admin room: {e}")
     
-    print(f"🔌 DEBUG: Denying access to admin room")
     emit('room_joined', {'room': 'role_admin', 'status': 'denied'})
 
 @socketio.on('leave_admin_room')
