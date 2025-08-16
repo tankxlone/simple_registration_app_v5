@@ -85,7 +85,7 @@ def register():
                 message=f'New user {name} ({email}) has registered on the platform.',
                 type='registration',
                 user_id=user.id,
-                event_data={'email': email, 'name': name}
+                event_data={'user_id': user.id, 'email': email, 'name': name}
             )
             
             # Don't create tokens - user needs approval first

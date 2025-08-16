@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -61,6 +61,55 @@
         position: static !important;
         left: initial !important;
         top: initial !important;
+      }
+
+      /* Notification action buttons styling */
+      .notification-actions {
+        border-top: 1px solid #e9ecef;
+        padding-top: 0.5rem;
+        margin-top: 0.5rem;
+      }
+
+      .notification-actions .btn {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+      }
+
+      .notification-item {
+        position: relative;
+        padding: 0.75rem;
+        border-bottom: 1px solid #e9ecef;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .notification-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .notification-item.unread {
+        background-color: #e3f2fd;
+        border-left: 3px solid #2196f3;
+      }
+
+      .notification-click-area {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        cursor: pointer;
+      }
+
+      .notification-actions {
+        position: relative;
+        z-index: 2;
+      }
+
+      .notification-actions .btn {
+        position: relative;
+        z-index: 2;
       }
     </style>
   </head>
@@ -186,39 +235,39 @@
                   <h6 class="dropdown-header">
                     <i class="bi bi-shield-check me-2"></i>Admin Panel
                   </h6>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('admin.manage_users_page') }}"
-                    >
-                      <i class="bi bi-people me-2"></i>Manage Users
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('admin.manage_feedback_page') }}"
-                    >
-                      <i class="bi bi-chat-square-text me-2"></i>Manage
-                      Feedback
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('admin.manage_notifications_page') }}"
-                    >
-                      <i class="bi bi-bell me-2"></i>Notifications
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="{{ url_for('admin.export_feedback_csv') }}"
-                    >
-                      <i class="bi bi-download me-2"></i>Export Data
-                    </a>
-                  </li>
+                </li>
+
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('admin.manage_users_page') }}"
+                  >
+                    <i class="bi bi-people me-2"></i>Manage Users
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('admin.manage_feedback_page') }}"
+                  >
+                    <i class="bi bi-chat-square-text me-2"></i>Manage Feedback
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('admin.manage_notifications_page') }}"
+                  >
+                    <i class="bi bi-bell me-2"></i>Notifications
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('admin.export_feedback_csv') }}"
+                  >
+                    <i class="bi bi-download me-2"></i>Export Data
+                  </a>
                 </li>
 
                 <!-- Quick Actions Section -->
@@ -381,8 +430,8 @@
             console.log(
               "Available global objects:",
               Object.keys(window).filter(
-                (key) => key.includes("Auth") || key.includes("App")
-              )
+                (key) => key.includes("Auth") || key.includes("App"),
+              ),
             );
           }
 
@@ -404,7 +453,7 @@
         // Prevent duplicate calls
         if (authCheckInProgress || authCheckCompleted) {
           console.log(
-            "Auth check already in progress or completed, skipping..."
+            "Auth check already in progress or completed, skipping...",
           );
           return;
         }
@@ -422,10 +471,15 @@
             console.log("✅ User authenticated:", data.user.name);
 
             // Check if user needs to submit first feedback
-            if (data.user.approval_status === 'approved' && !data.user.has_submitted_first_feedback) {
-              console.log("⚠️ User needs to submit first feedback, redirecting...");
+            if (
+              data.user.approval_status === "approved" &&
+              !data.user.has_submitted_first_feedback
+            ) {
+              console.log(
+                "⚠️ User needs to submit first feedback, redirecting...",
+              );
               // Redirect to feedback submission page
-              window.location.href = '/feedback/submit';
+              window.location.href = "/feedback/submit";
               return;
             }
 
@@ -461,7 +515,7 @@
 
         // Check if notification dropdown container exists
         const container = document.getElementById(
-          "notification-dropdown-container"
+          "notification-dropdown-container",
         );
         if (!container) {
           console.error("❌ Notification dropdown container not found!");
@@ -502,7 +556,7 @@
             "   👤 User authenticated:",
             user.name,
             "Role:",
-            user.role
+            user.role,
           );
 
           // Hide login/register buttons
@@ -524,19 +578,19 @@
 
           // Check if user has submitted feedback and hide/show submit button
           const submitFeedbackSection = document.getElementById(
-            "submit-feedback-section"
+            "submit-feedback-section",
           );
           if (submitFeedbackSection) {
             // Check if user has submitted feedback
             if (user.has_submitted_feedback) {
               submitFeedbackSection.style.display = "none";
               console.log(
-                "   📝 User has submitted feedback, hiding submit button"
+                "   📝 User has submitted feedback, hiding submit button",
               );
             } else {
               submitFeedbackSection.style.display = "block";
               console.log(
-                "   📝 User has not submitted feedback, showing submit button"
+                "   📝 User has not submitted feedback, showing submit button",
               );
             }
           }
@@ -544,20 +598,20 @@
           // Show admin section and links if user is admin
           const adminSection = document.getElementById("admin-section");
           const adminDashboardLink = document.getElementById(
-            "admin-dashboard-link"
+            "admin-dashboard-link",
           );
           const adminNotificationsLink = document.getElementById(
-            "admin-notifications-link"
+            "admin-notifications-link",
           );
 
           console.log("   🔍 Admin section element found:", !!adminSection);
           console.log(
             "   🔍 Admin dashboard link found:",
-            !!adminDashboardLink
+            !!adminDashboardLink,
           );
           console.log(
             "   🔍 Admin notifications link found:",
-            !!adminNotificationsLink
+            !!adminNotificationsLink,
           );
 
           if (user.role === "admin") {
@@ -591,10 +645,10 @@
           // Hide admin section and links
           const adminSection = document.getElementById("admin-section");
           const adminDashboardLink = document.getElementById(
-            "admin-dashboard-link"
+            "admin-dashboard-link",
           );
           const adminNotificationsLink = document.getElementById(
-            "admin-notifications-link"
+            "admin-notifications-link",
           );
 
           if (adminDashboardLink) adminDashboardLink.style.display = "none";
@@ -650,7 +704,7 @@
       function showNotificationDropdown() {
         console.log("=== Showing notification dropdown ===");
         const container = document.getElementById(
-          "notification-dropdown-container"
+          "notification-dropdown-container",
         );
         if (container) {
           container.style.display = "block";
@@ -658,7 +712,7 @@
 
           // Also check if the notification bell is visible
           const notificationBell = document.getElementById(
-            "notification-toggle"
+            "notification-toggle",
           );
           if (notificationBell) {
             console.log("✅ Notification bell found and visible");
@@ -678,7 +732,7 @@
         }
 
         const container = document.getElementById(
-          "notification-dropdown-container"
+          "notification-dropdown-container",
         );
         if (container) {
           container.style.display = "none";
@@ -737,7 +791,7 @@
             console.log("📊 Notifications data:", data);
             console.log(
               "📝 Notifications count:",
-              data.notifications ? data.notifications.length : "undefined"
+              data.notifications ? data.notifications.length : "undefined",
             );
             console.log("🔢 Unread count:", data.unread_count);
 
@@ -746,7 +800,7 @@
           } else {
             console.error(
               "❌ Failed to load notifications. Status:",
-              response.status
+              response.status,
             );
             const errorData = await response.json().catch(() => ({}));
             console.error("❌ Error data:", errorData);
@@ -782,16 +836,29 @@
             "Unknown time";
           const typeLabel = getNotificationTypeLabel(notification.type);
 
+          // Create action buttons for registration notifications
+          let actionButtons = "";
+          if (notification.type === "registration" && notification.event_data) {
+            actionButtons = `
+              <div class="notification-actions mt-2 d-flex gap-2">
+                <button class="btn btn-sm btn-success" onclick="approveUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                  <i class="bi bi-check-circle me-1"></i>Approve
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="rejectUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                  <i class="bi bi-x-circle me-1"></i>Reject
+                </button>
+              </div>
+            `;
+          }
+
           html += `
-                    <div class="notification-item ${unreadClass}" onclick="markNotificationRead('${
-            notification.id
-          }')">
+                    <div class="notification-item ${unreadClass}">
                         <div class="notification-message">
                             <span class="badge bg-${getNotificationColor(
-                              notification.type
+                              notification.type,
                             )} me-2" style="font-size: 0.7em;">
                                 <i class="bi ${getNotificationIcon(
-                                  notification.type
+                                  notification.type,
                                 )}"></i>
                             </span>
                             ${notification.message}
@@ -804,6 +871,10 @@
                               notification.created_at
                             }">${timestamp}</span>
                         </div>
+                        ${actionButtons}
+                        <div class="notification-click-area" onclick="markNotificationRead('${
+                          notification.id
+                        }')"></div>
                     </div>
                 `;
         });
@@ -866,6 +937,33 @@
       window.getNotificationIcon = getNotificationIcon;
       window.markNotificationRead = markNotificationRead;
 
+      // Helper functions for dropdown action buttons
+      function approveUserFromDropdown(userId, userEmail) {
+        console.log(
+          `🔔 Approving user from dropdown: ${userId} (${userEmail})`,
+        );
+        if (typeof approveUser === "function") {
+          approveUser(userId);
+        } else {
+          window.location.href = "/admin/users";
+        }
+      }
+
+      function rejectUserFromDropdown(userId, userEmail) {
+        console.log(
+          `🔔 Rejecting user from dropdown: ${userId} (${userEmail})`,
+        );
+        if (typeof rejectUser === "function") {
+          rejectUser(userId);
+        } else {
+          window.location.href = "/admin/users";
+        }
+      }
+
+      // Make these functions globally available
+      window.approveUserFromDropdown = approveUserFromDropdown;
+      window.rejectUserFromDropdown = rejectUserFromDropdown;
+
       async function markNotificationRead(notificationId) {
         try {
           const response = await fetch(
@@ -873,7 +971,7 @@
             {
               method: "POST",
               credentials: "include",
-            }
+            },
           );
 
           if (response.ok) {
@@ -893,7 +991,7 @@
             {
               method: "POST",
               credentials: "include",
-            }
+            },
           );
 
           if (response.ok) {
@@ -908,7 +1006,7 @@
 
       function updateBellTimestamps() {
         const timeElements = document.querySelectorAll(
-          ".notification-bell-time"
+          ".notification-bell-time",
         );
         timeElements.forEach((element) => {
           const timestamp = element.getAttribute("data-timestamp");
@@ -943,7 +1041,7 @@
           console.log("🔌 Initializing Socket.IO connection...");
           console.log(
             "🔌 Socket.IO library available:",
-            typeof io !== "undefined"
+            typeof io !== "undefined",
           );
           console.log("🔌 io function:", io);
 
@@ -973,12 +1071,15 @@
               id: data.id,
               message: data.message,
               type: data.type,
-              timestamp: data.timestamp
+              timestamp: data.timestamp,
             });
-            
+
             // Update notification count
             if (data.unread_count !== undefined) {
-              console.log("   🔢 Updating notification badge to:", data.unread_count);
+              console.log(
+                "   🔢 Updating notification badge to:",
+                data.unread_count,
+              );
               updateNotificationBadge(data.unread_count);
             }
             // Show toast notification
@@ -1023,7 +1124,11 @@
       }
 
       function showToastNotification(message, type, eventData = null) {
-        console.log("🍞 Creating toast notification:", { message, type, eventData });
+        console.log("🍞 Creating toast notification:", {
+          message,
+          type,
+          eventData,
+        });
 
         // Don't remove existing toasts - allow them to stack
         // const existingToasts = document.querySelectorAll(".custom-toast");
@@ -1069,8 +1174,8 @@
         const typeConfig = getToastTypeConfig(type);
 
         // Create action buttons based on notification type
-        let actionButtons = '';
-        if (type === 'registration' && eventData) {
+        let actionButtons = "";
+        if (type === "registration" && eventData) {
           // Registration toast with approve/reject buttons
           actionButtons = `
             <div class="mt-3 d-flex gap-2">
@@ -1082,7 +1187,7 @@
               </button>
             </div>
           `;
-        } else if (type === 'user_approval' && eventData) {
+        } else if (type === "user_approval" && eventData) {
           // Approval toast with action buttons
           actionButtons = `
             <div class="mt-3 d-flex gap-2">
@@ -1094,7 +1199,7 @@
               </button>
             </div>
           `;
-        } else if (type === 'user_rejection' && eventData) {
+        } else if (type === "user_rejection" && eventData) {
           // Rejection toast with action buttons
           actionButtons = `
             <div class="mt-3 d-flex gap-2">
@@ -1234,41 +1339,41 @@
       function approveUserFromToast(userId, userEmail) {
         console.log(`🍞 Approving user from toast: ${userId} (${userEmail})`);
         // Call the existing approve function
-        if (typeof approveUser === 'function') {
+        if (typeof approveUser === "function") {
           approveUser(userId);
         } else {
           // Fallback: redirect to users page
-          window.location.href = '/admin/users';
+          window.location.href = "/admin/users";
         }
       }
 
       function rejectUserFromToast(userId, userEmail) {
         console.log(`🍞 Rejecting user from toast: ${userId} (${userEmail})`);
         // Call the existing reject function
-        if (typeof rejectUser === 'function') {
+        if (typeof rejectUser === "function") {
           rejectUser(userId);
         } else {
           // Fallback: redirect to users page
-          window.location.href = '/admin/users';
+          window.location.href = "/admin/users";
         }
       }
 
       function viewUser(userId) {
         console.log(`🍞 Viewing user from toast: ${userId}`);
         // Redirect to user profile or users page
-        window.location.href = '/admin/users';
+        window.location.href = "/admin/users";
       }
 
       function manageUser(userId) {
         console.log(`🍞 Managing user from toast: ${userId}`);
         // Redirect to users management page
-        window.location.href = '/admin/users';
+        window.location.href = "/admin/users";
       }
 
       function goToUsersPage() {
         console.log(`🍞 Going to users page from toast`);
         // Redirect to users management page
-        window.location.href = '/admin/users';
+        window.location.href = "/admin/users";
       }
 
       // Helper function to get toast type configuration
@@ -1374,7 +1479,7 @@
 
         // Also hide any other admin-related elements
         const adminElements = document.querySelectorAll(
-          '[href*="admin"], [href*="manage"], [href*="export"]'
+          '[href*="admin"], [href*="manage"], [href*="export"]',
         );
         adminElements.forEach((element) => {
           if (element.closest("#admin-section")) {
@@ -1430,7 +1535,7 @@
             await Auth.logout();
           } else {
             console.log(
-              "   ⚠️ Auth.logout not available, using fallback logout"
+              "   ⚠️ Auth.logout not available, using fallback logout",
             );
             // Fallback logout if Auth object is not available
             await fallbackLogout();
