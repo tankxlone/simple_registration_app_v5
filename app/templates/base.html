@@ -214,12 +214,14 @@
                   </a>
                 </li>
                 <li>
-                  <a
+                  <button
+                    type="button"
                     class="dropdown-item text-danger"
-                    href="{{ url_for('auth.logout') }}"
+                    onclick="handleLogout()"
+                    style="background: none; border: none; width: 100%; text-align: left; padding: 0.5rem 1rem;"
                   >
                     <i class="bi bi-box-arrow-right me-2"></i>Logout
-                  </a>
+                  </button>
                 </li>
               </ul>
             </li>
@@ -1100,6 +1102,71 @@
               console.log("   🗑️ Toast notification removed with animation");
             }
           }, 300);
+        }
+      }
+
+      // Handle logout functionality
+      async function handleLogout() {
+        try {
+          console.log("🚪 Logging out user...");
+          
+          // Check if Auth object is available
+          if (typeof Auth !== 'undefined' && typeof Auth.logout === 'function') {
+            console.log("   ✅ Using Auth.logout() function");
+            await Auth.logout();
+          } else {
+            console.log("   ⚠️ Auth.logout not available, using fallback logout");
+            // Fallback logout if Auth object is not available
+            await fallbackLogout();
+          }
+          
+        } catch (error) {
+          console.error("❌ Error during logout:", error);
+          // Force redirect to login page on error
+          window.location.href = "/auth/login";
+        }
+      }
+
+      // Fallback logout function
+      async function fallbackLogout() {
+        try {
+          console.log("   🔄 Using fallback logout...");
+          
+          // Call logout endpoint
+          const response = await fetch("/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          });
+          
+          if (response.ok) {
+            console.log("   ✅ Backend logout successful");
+          } else {
+            console.log("   ⚠️ Backend logout failed, continuing with cleanup");
+          }
+          
+        } catch (error) {
+          console.log("   ⚠️ Backend logout error, continuing with cleanup");
+        } finally {
+          // Always clean up frontend state
+          console.log("   🧹 Cleaning up frontend state...");
+          
+          // Clear cookies
+          document.cookie = "access_token_cookie=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+          document.cookie = "refresh_token_cookie=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+          
+          // Clear any stored data
+          localStorage.removeItem('user');
+          sessionStorage.clear();
+          
+          // Close WebSocket connection if exists
+          if (socket) {
+            socket.disconnect();
+            socket = null;
+          }
+          
+          // Redirect to login page
+          console.log("   🔀 Redirecting to login page...");
+          window.location.href = "/auth/login";
         }
       }
 
