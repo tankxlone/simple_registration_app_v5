@@ -284,6 +284,7 @@ Dashboard{% endblock %} {% block content %}
 
   function initializeNotifications() {
     console.log("=== Initializing Notifications ===");
+    
     console.log("Available functions:", {
       loadNotificationStats: typeof loadNotificationStats,
       loadNotificationsMain: typeof loadNotificationsMain,
@@ -528,7 +529,7 @@ Dashboard{% endblock %} {% block content %}
                     </div>
                     <div class="flex-shrink-0">
                         ${!notification.is_read ? `
-                            <button class="btn btn-sm btn-outline-primary" onclick="markNotificationRead('${notification.id}')">
+                            <button class="btn btn-sm btn-outline-primary" onclick="markAsRead('${notification.id}')">
                                 <i class="bi bi-check-circle"></i> Mark Read
                             </button>
                         ` : `
@@ -665,8 +666,14 @@ Dashboard{% endblock %} {% block content %}
       );
 
       if (response.ok) {
+        // Refresh page notifications
         loadNotificationStats(); // Refresh stats
         loadNotificationsMain(currentPage); // Refresh current page
+        
+        // Update global bell badge count
+        if (typeof window.loadNotificationCount === "function") {
+          window.loadNotificationCount();
+        }
       }
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
@@ -681,8 +688,14 @@ Dashboard{% endblock %} {% block content %}
       });
 
       if (response.ok) {
+        // Refresh page notifications
         loadNotificationStats(); // Refresh stats
         loadNotificationsMain(currentPage); // Refresh current page
+        
+        // Update global bell badge count
+        if (typeof window.loadNotificationCount === "function") {
+          window.loadNotificationCount();
+        }
       }
     } catch (error) {
       console.error("Failed to mark all notifications as read:", error);

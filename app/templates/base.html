@@ -680,7 +680,7 @@
 
           if (response.ok) {
             const data = await response.json();
-            updateNotificationBadge(data.unread_count);
+            updateNotificationBadge(data.unread_count || 0);
           }
         } catch (error) {
           console.error("Failed to load notification count:", error);
