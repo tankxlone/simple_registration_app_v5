@@ -90,7 +90,68 @@ def submit_feedback():
         if not user:
             return jsonify({'error': 'User not found'}), 404
         
-        # Check if user has already submitted feedback
+        # Check if user is approved
+        if not user.is_approved():
+            return jsonify({'error': 'Your account is not yet approved. Please wait for admin approval.'}), 403
+        
+        # Check if user needs to submit first feedback
+        if user.needs_first_feedback():
+            # This is the first feedback after approval
+            if request.method == 'POST':
+                data = request.get_json()
+                
+                # Validate input
+                text = data.get('text', '').strip()
+                rating = data.get('rating', 5)
+                
+                if not text or len(text) < 10:
+                    return jsonify({'error': 'Please provide feedback text (at least 10 characters)'}), 400
+                
+                # Convert rating to int and validate
+                try:
+                    rating_int = int(rating)
+                    if not (1 <= rating_int <= 5):
+                        return jsonify({'error': 'Rating must be between 1 and 5'}), 400
+                except (ValueError, TypeError):
+                    return jsonify({'error': 'Rating must be a valid number between 1 and 5'}), 400
+                
+                # Get sentiment analysis
+                sentiment_service = get_sentiment_service()
+                sentiment_label, sentiment_score, sentiment_analysis = sentiment_service.analyze_sentiment(text)
+                
+                # Create feedback
+                feedback = Feedback(
+                    user_id=user.id,
+                    text=text,
+                    rating=rating_int,
+                    sentiment_label=sentiment_label,
+                    sentiment_score=sentiment_score
+                )
+                
+                # Mark user as having submitted first feedback
+                user.has_submitted_first_feedback = True
+                user.has_submitted_feedback = True  # Also mark as having submitted feedback
+                
+                # Create notification for first feedback submission
+                from app.services.notification_service import send_admin_notification
+                send_admin_notification(
+                    message=f'User {user.name} has submitted their first feedback after approval with {rating_int}/5 rating. Sentiment: {sentiment_label} (score: {sentiment_score:.2f})',
+                    type='first_feedback_submission',
+                    user_id=user.id,
+                    event_data={'rating': rating_int, 'sentiment': sentiment_label, 'sentiment_score': sentiment_score, 'is_first': True}
+                )
+                
+                db.session.add(feedback)
+                db.session.commit()
+                
+                return jsonify({
+                    'message': 'Thank you for your first feedback! You can now access the platform.',
+                    'redirect': '/dashboard'
+                }), 201
+            
+            return render_template('feedback/submit.html', user=user, is_first_feedback=True)
+        
+        # Check if user has already submitted feedback (legacy check)
         if user.has_submitted_feedback:
             return jsonify({'error': 'You have already submitted feedback. This is a one-time form.'}), 403
         
@@ -248,3 +309,33 @@ def view_feedback(feedback_id):
     except Exception as e:
         current_app.logger.error(f"Feedback view error: {e}")
         return jsonify({'error': 'Failed to load feedback'}), 500
+
+@bp.route('/check-requirement')
+@jwt_required()
+def check_feedback_requirement():
+    """Check if user needs to submit first feedback"""
+    try:
+        current_user_id = get_jwt_identity()
+        user = User.query.get(current_user_id)
+        
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        
+        # Check if user needs to submit first feedback
+        if user.needs_first_feedback():
+            return jsonify({
+                'needs_first_feedback': True,
+                'message': 'Please submit your first feedback to continue.',
+                'redirect': '/feedback/submit'
+            }), 200
+        
+        # User can access the system normally
+        return jsonify({
+            'needs_first_feedback': False,
+            'can_access_system': True,
+            'message': 'User can access system normally.'
+        }), 200
+        
+    except Exception as e:
+        current_app.logger.error(f"Feedback requirement check error: {e}")
+        return jsonify({'error': 'Failed to check feedback requirement'}), 500
