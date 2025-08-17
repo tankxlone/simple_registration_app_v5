@@ -5,6 +5,7 @@ Provides browser automation setup for end-to-end testing
 import pytest
 import os
 import tempfile
+import time
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
