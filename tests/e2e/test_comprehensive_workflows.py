@@ -107,9 +107,9 @@ class TestComprehensiveWorkflows:
         
         # Handle recovery codes modal
         try:
-                            WebDriverWait(self.driver, 5).until(  # Reduced timeout from 10 to 5 seconds
-                    EC.visibility_of_element_located((By.ID, "recoveryCodesModal"))
-                )
+            WebDriverWait(self.driver, 5).until(  # Reduced timeout from 10 to 5 seconds
+                EC.visibility_of_element_located((By.ID, "recoveryCodesModal"))
+            )
             confirm_button = self.driver.find_element(By.ID, "confirmSavedBtn")
             confirm_button.click()
             
@@ -150,26 +150,33 @@ class TestComprehensiveWorkflows:
             self.driver.execute_script("arguments[0].click();", submit_button)
             print("   ✅ JavaScript click executed")
         
-        time.sleep(2)  # Reduced wait time for flash messages
+        time.sleep(1)  # Further reduced wait time since redirect might be immediate
         print(f"   📍 Current URL after submission: {self.driver.current_url}")
         
         # Check if there are any success or error messages (flash messages)
-        success_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-success, .alert-info")
-        error_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-danger, .alert-warning")
-        
-        if success_elements:
-            print(f"   ✅ Success message found: {success_elements[0].text}")
-        if error_elements:
-            print(f"   ❌ Error message found: {error_elements[0].text}")
-        
-        # Also check for any alert messages
-        all_alerts = self.driver.find_elements(By.CSS_SELECTOR, ".alert")
-        if all_alerts:
-            print(f"   📝 Alert messages found: {len(all_alerts)}")
-            for i, alert in enumerate(all_alerts):
-                print(f"   📝 Alert {i+1}: {alert.text}")
-        else:
-            print("   📝 No alert messages found")
+        try:
+            success_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-success, .alert-info")
+            error_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-danger, .alert-warning")
+            
+            if success_elements:
+                print(f"   ✅ Success message found: {success_elements[0].text}")
+            if error_elements:
+                print(f"   ❌ Error message found: {error_elements[0].text}")
+            
+            # Also check for any alert messages
+            all_alerts = self.driver.find_elements(By.CSS_SELECTOR, ".alert")
+            if all_alerts:
+                print(f"   📝 Alert messages found: {len(all_alerts)}")
+                for i, alert in enumerate(all_alerts):
+                    try:
+                        print(f"   📝 Alert {i+1}: {alert.text}")
+                    except:
+                        print(f"   📝 Alert {i+1}: [stale element]")
+            else:
+                print("   📝 No alert messages found")
+        except Exception as e:
+            print(f"   📝 Error checking alert messages: {e}")
+            print("   📝 Page may have redirected")
             # Check page source for any error-related content
             page_source = self.driver.page_source.lower()
             if "error" in page_source or "invalid" in page_source:
@@ -185,6 +192,12 @@ class TestComprehensiveWorkflows:
                 print("   📝 Found success-related text in page source")
         
         if expect_success:
+            # Check if we're already redirected (no need to wait if already redirected)
+            current_url = self.driver.current_url
+            if "/dashboard" in current_url or "/home" in current_url or "/feedback" in current_url:
+                print(f"   ✅ Login successful - already redirected to: {current_url}")
+                return True
+            
             # Wait for redirect to dashboard (should happen after 1 second)
             print("   ⏳ Waiting for redirect to dashboard...")
             try:
