@@ -6,7 +6,7 @@ from app.services.sentiment_service import get_sentiment_service
 from app.services.notification_service import get_notification_count_for_role, get_notifications_for_role, mark_notification_read
 from app import db, limiter
 from sqlalchemy import text
-from datetime import datetime
+from datetime import datetime, UTC
 
 @bp.route('/feedback/preview', methods=['POST'])
 @limiter.limit("10 per minute")
@@ -145,7 +145,7 @@ def admin_stats():
         
         # Recent activity (last 7 days)
         from datetime import datetime, timedelta
-        week_ago = datetime.utcnow() - timedelta(days=7)
+        week_ago = datetime.now(UTC) - timedelta(days=7)
         
         recent_users = User.query.filter(User.created_at >= week_ago).count()
         recent_feedback = Feedback.query.filter(Feedback.created_at >= week_ago).count()
@@ -267,7 +267,7 @@ def health_check():
         
         return jsonify({
             'status': 'healthy',
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.now(UTC).isoformat(),
             'database': 'connected'
         }), 200
         
@@ -275,7 +275,7 @@ def health_check():
         current_app.logger.error(f"Health check failed: {e}")
         return jsonify({
             'status': 'unhealthy',
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.now(UTC).isoformat(),
             'database': 'disconnected',
             'error': str(e)
         }), 500

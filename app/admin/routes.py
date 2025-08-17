@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.admin import bp
 from app.models import User, Feedback, Notification
 from app import db
-from datetime import datetime
+from datetime import datetime, UTC
 import pytz
 import csv
 import io
@@ -480,7 +480,7 @@ def correct_feedback_sentiment(feedback_id):
         feedback.admin_corrected_label = new_label
         feedback.admin_corrected_score = new_score
         feedback.is_corrected = True
-        feedback.updated_at = datetime.utcnow()
+        feedback.updated_at = datetime.now(UTC)
         
         db.session.commit()
         
@@ -682,7 +682,7 @@ def notification_stats():
         
         # Get recent activity (last 24 hours)
         from datetime import timedelta
-        yesterday = datetime.utcnow() - timedelta(days=1)
+        yesterday = datetime.now(UTC) - timedelta(days=1)
         recent_count = Notification.query.filter(Notification.timestamp >= yesterday).count()
         
         return jsonify({

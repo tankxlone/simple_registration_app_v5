@@ -4,7 +4,7 @@ from app.auth import bp
 from app.models import User, TokenBlocklist, RecoveryCode, RecoveryAttempt
 from app import db, limiter
 from app.forms import LoginForm, RegistrationForm
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 import re
 from functools import wraps
 
@@ -217,7 +217,7 @@ def logout():
         # Add to blocklist
         blocklisted_token = TokenBlocklist(
             jti=jti,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(UTC),
             expires_at=datetime.fromtimestamp(exp)
         )
         db.session.add(blocklisted_token)

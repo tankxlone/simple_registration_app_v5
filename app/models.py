@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 from app import db
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -20,8 +20,8 @@ class User(db.Model):
     has_submitted_feedback = db.Column(db.Boolean, default=False)  # Track if user has submitted feedback
     approval_status = db.Column(db.String(20), default='pending')  # 'pending', 'approved', 'rejected'
     has_submitted_first_feedback = db.Column(db.Boolean, default=False)  # Track if user has submitted first feedback after approval
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
     
     # Relationships
     feedback = db.relationship('Feedback', backref='user', lazy='dynamic', cascade='all, delete-orphan')
@@ -111,8 +111,8 @@ class Feedback(db.Model):
     admin_corrected_label = db.Column(db.String(20))  # Admin override
     admin_corrected_score = db.Column(db.Float)
     is_corrected = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
     
     def __repr__(self):
         return f'<Feedback {self.id} by User {self.user_id}>'
@@ -217,7 +217,7 @@ class RecoveryCode(db.Model):
     code_hash = db.Column(db.String(255), nullable=False)  # Hashed recovery code
     is_used = db.Column(db.Boolean, default=False)
     used_at = db.Column(db.DateTime, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     
     # Relationships
     user = db.relationship('User', backref='recovery_codes', lazy='joined')
@@ -266,7 +266,7 @@ class RecoveryCode(db.Model):
     def mark_used(self):
         """Mark this recovery code as used"""
         self.is_used = True
-        self.used_at = datetime.utcnow()
+        self.used_at = datetime.now(UTC)
 
 class RecoveryAttempt(db.Model):
     """Model for tracking recovery attempts and rate limiting"""
@@ -278,7 +278,7 @@ class RecoveryAttempt(db.Model):
     user_agent = db.Column(db.String(255), nullable=True)
     attempt_type = db.Column(db.String(20), nullable=False)  # 'code_verification', 'password_reset'
     success = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     
     def __repr__(self):
         return f'<RecoveryAttempt {self.attempt_type} for {self.email}>'
@@ -288,7 +288,7 @@ class RecoveryAttempt(db.Model):
         """Check if email is rate limited for recovery attempts"""
         from datetime import timedelta
         
-        window_start = datetime.utcnow() - timedelta(hours=window_hours)
+        window_start = datetime.now(UTC) - timedelta(hours=window_hours)
         recent_attempts = RecoveryAttempt.query.filter(
             RecoveryAttempt.email == email,
             RecoveryAttempt.created_at >= window_start
