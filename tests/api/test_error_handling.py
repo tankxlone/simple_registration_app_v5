@@ -1,0 +1,297 @@
+"""
+Integration tests for error handling scenarios
+Tests invalid JWT, unauthorized access, and edge cases
+"""
+import pytest
+import json
+from app.models import User
+
+
+class TestErrorHandling:
+    """Test error handling scenarios"""
+    
+    def test_invalid_jwt_handling(self, client):
+        """Test handling of invalid JWT tokens"""
+        # Test with invalid token in Authorization header
+        headers = {'Authorization': 'Bearer invalid_token'}
+        response = client.get('/api/health', headers=headers)
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Invalid token' in data['message']
+        
+        # Test with missing token
+        response = client.get('/api/health')
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Missing token' in data['message']
+        
+        # Test with malformed Authorization header
+        headers = {'Authorization': 'InvalidFormat token'}
+        response = client.get('/api/health', headers=headers)
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Invalid token' in data['message']
+    
+    def test_unauthorized_access_to_protected_routes(self, client):
+        """Test unauthorized access to protected routes"""
+        # Try to access feedback submission without authentication
+        feedback_data = {
+            'text': 'This should fail without authentication',
+            'rating': 5
+        }
+        
+        response = client.post('/feedback/submit',
+                             data=json.dumps(feedback_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Missing token' in data['message']
+        
+        # Try to access admin endpoints without authentication
+        response = client.get('/admin/api/notifications')
+        assert response.status_code == 401
+        
+        response = client.get('/admin/api/users')
+        assert response.status_code == 401
+    
+    def test_duplicate_registration_handling(self, client, db_session):
+        """Test handling of duplicate email registration"""
+        # Create first user
+        user1_data = {
+            'name': 'User One',
+            'email': 'duplicate_error@example.com',
+            'password': 'TestPass123!',
+            'confirm_password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/register',
+                             data=json.dumps(user1_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 201
+        
+        # Try to register with same email
+        user2_data = {
+            'name': 'User Two',
+            'email': 'duplicate_error@example.com',
+            'password': 'TestPass123!',
+            'confirm_password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/register',
+                             data=json.dumps(user2_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Email already registered' in data['message']
+        
+        # Verify only one user exists
+        users = User.query.filter_by(email='duplicate_error@example.com').all()
+        assert len(users) == 1
+    
+    def test_login_with_unapproved_user(self, client, db_session):
+        """Test login attempts with unapproved users"""
+        # Create pending user
+        user = User(
+            name='Pending User',
+            email='pending_error@example.com',
+            role='user',
+            approval_status='pending'
+        )
+        user.set_password('TestPass123!')
+        db_session.add(user)
+        db_session.commit()
+        
+        # Try to login (should fail)
+        login_data = {
+            'email': 'pending_error@example.com',
+            'password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/login',
+                             data=json.dumps(login_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 403
+        data = json.loads(response.data)
+        assert 'Account pending approval' in data['error']
+        
+        # Create rejected user
+        user.approval_status = 'rejected'
+        db_session.commit()
+        
+        # Try to login (should fail)
+        response = client.post('/auth/login',
+                             data=json.dumps(login_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 403
+        data = json.loads(response.data)
+        assert 'Account has been rejected' in data['error']
+    
+    def test_invalid_login_credentials(self, client, db_session):
+        """Test login with invalid credentials"""
+        # Create approved user
+        user = User(
+            name='Valid User',
+            email='valid_error@example.com',
+            role='user',
+            approval_status='approved'
+        )
+        user.set_password('TestPass123!')
+        db_session.add(user)
+        db_session.commit()
+        
+        # Try to login with wrong password
+        login_data = {
+            'email': 'valid_error@example.com',
+            'password': 'WrongPassword123!'
+        }
+        
+        response = client.post('/auth/login',
+                             data=json.dumps(login_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Invalid email or password' in data['error']
+        
+        # Try to login with non-existent email
+        login_data = {
+            'email': 'nonexistent@example.com',
+            'password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/login',
+                             data=json.dumps(login_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Invalid email or password' in data['error']
+    
+    def test_registration_validation_errors(self, client):
+        """Test registration validation error handling"""
+        # Test invalid email format
+        invalid_email_data = {
+            'name': 'Test User',
+            'email': 'invalid-email',
+            'password': 'TestPass123!',
+            'confirm_password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/register',
+                             data=json.dumps(invalid_email_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Invalid email format' in data['errors']['email']
+        
+        # Test weak password
+        weak_password_data = {
+            'name': 'Test User',
+            'email': 'weak@example.com',
+            'password': 'weak',
+            'confirm_password': 'weak'
+        }
+        
+        response = client.post('/auth/register',
+                             data=json.dumps(weak_password_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Password must be at least 8 characters' in data['message']
+        
+        # Test password mismatch
+        mismatch_data = {
+            'name': 'Test User',
+            'email': 'mismatch@example.com',
+            'password': 'TestPass123!',
+            'confirm_password': 'DifferentPass123!'
+        }
+        
+        response = client.post('/auth/register',
+                             data=json.dumps(mismatch_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Passwords do not match' in data['message']
+    
+    def test_feedback_validation_errors(self, client, db_session):
+        """Test feedback validation error handling"""
+        # Create approved user
+        user = User(
+            name='Feedback Error User',
+            email='feedback_error@example.com',
+            role='user',
+            approval_status='approved'
+        )
+        user.set_password('TestPass123!')
+        db_session.add(user)
+        db_session.commit()
+        
+        # Login user
+        login_data = {
+            'email': 'feedback_error@example.com',
+            'password': 'TestPass123!'
+        }
+        
+        response = client.post('/auth/login',
+                             data=json.dumps(login_data),
+                             content_type='application/json')
+        
+        assert response.status_code == 200
+        
+        # Test empty feedback text
+        empty_feedback = {
+            'text': '',
+            'rating': 5
+        }
+        
+        response = client.post('/feedback/submit',
+                             data=json.dumps(empty_feedback),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Feedback text is required' in data['message']
+        
+        # Test missing rating
+        missing_rating_feedback = {
+            'text': 'This is a valid feedback text.'
+        }
+        
+        response = client.post('/feedback/submit',
+                             data=json.dumps(missing_rating_feedback),
+                             content_type='application/json')
+        
+        assert response.status_code == 400
+        data = json.loads(response.data)
+        assert 'Rating is required' in data['message']
+    
+    def test_logout_without_authentication(self, client):
+        """Test logout without authentication"""
+        response = client.post('/auth/logout')
+        
+        assert response.status_code == 401
+        data = json.loads(response.data)
+        assert 'Missing token' in data['message']
+    
+    def test_access_nonexistent_endpoints(self, client):
+        """Test access to non-existent endpoints"""
+        response = client.get('/api/nonexistent')
+        assert response.status_code == 404
+        
+        response = client.post('/api/nonexistent')
+        assert response.status_code == 404
+        
+        response = client.get('/admin/api/nonexistent')
+        assert response.status_code == 404
