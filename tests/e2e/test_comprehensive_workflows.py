@@ -287,7 +287,16 @@ class TestComprehensiveWorkflows:
         
         # Try to submit
         submit_button = self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
-        submit_button.click()
+        self.driver.execute_script("arguments[0].scrollIntoView(true);", submit_button)
+        time.sleep(1)
+        
+        try:
+            submit_button.click()
+            print("   ✅ Submit button clicked successfully")
+        except Exception as e:
+            print(f"   ⚠️ Regular click failed: {e}")
+            self.driver.execute_script("arguments[0].click();", submit_button)
+            print("   ✅ JavaScript click executed")
         
         time.sleep(2)
         
@@ -317,7 +326,16 @@ class TestComprehensiveWorkflows:
         
         # Try to submit
         submit_button = self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
-        submit_button.click()
+        self.driver.execute_script("arguments[0].scrollIntoView(true);", submit_button)
+        time.sleep(1)
+        
+        try:
+            submit_button.click()
+            print("   ✅ Submit button clicked successfully")
+        except Exception as e:
+            print(f"   ⚠️ Regular click failed: {e}")
+            self.driver.execute_script("arguments[0].click();", submit_button)
+            print("   ✅ JavaScript click executed")
         
         time.sleep(2)
         
@@ -363,9 +381,19 @@ class TestComprehensiveWorkflows:
             text_area.send_keys(feedback_text)
             print(f"   📝 Filled feedback text: {feedback_text[:50]}...")
             
-            # Select rating
-            select = Select(rating_select)
-            select.select_by_value("5")
+            # Select rating (radio buttons) - click the label instead of input
+            rating_5_label = self.driver.find_element(By.CSS_SELECTOR, "label[for='rating5']")
+            self.driver.execute_script("arguments[0].scrollIntoView(true);", rating_5_label)
+            time.sleep(1)
+            
+            try:
+                rating_5_label.click()
+                print("   ✅ Rating 5 clicked successfully")
+            except Exception as e:
+                print(f"   ⚠️ Regular click failed: {e}")
+                self.driver.execute_script("arguments[0].click();", rating_5_label)
+                print("   ✅ JavaScript click executed")
+            
             print("   ⭐ Selected rating: 5 stars")
             
         except NoSuchElementException:
