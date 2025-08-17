@@ -28,7 +28,8 @@ def init_database():
             admin = User(
                 email='admin@example.com',
                 name='Admin User',
-                role='admin'
+                role='admin',
+                approval_status='approved'  # Admin should be approved by default
             )
             admin.set_password('AdminPass123!')
             db.session.add(admin)
@@ -48,14 +49,16 @@ def init_database():
             user1 = User(
                 email='user1@example.com',
                 name='John Doe',
-                role='user'
+                role='user',
+                approval_status='approved'  # Sample users approved for testing
             )
             user1.set_password('UserPass123!')
             
             user2 = User(
                 email='user2@example.com',
                 name='Jane Smith',
-                role='user'
+                role='user',
+                approval_status='approved'  # Sample users approved for testing
             )
             user2.set_password('UserPass123!')
             
