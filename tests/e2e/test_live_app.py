@@ -142,8 +142,12 @@ class TestLiveApplication:
         name_input.clear()
         name_input.send_keys("E2E Test User")
         
+        # Generate unique email to avoid conflicts
+        import uuid
+        unique_email = f"e2e_test_{uuid.uuid4().hex[:8]}@example.com"
+        
         email_input.clear()
-        email_input.send_keys("e2e_test_user@example.com")
+        email_input.send_keys(unique_email)
         
         password_input.clear()
         password_input.send_keys("TestPass123!")

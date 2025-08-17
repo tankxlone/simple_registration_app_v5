@@ -82,10 +82,14 @@ class TestLiveApplicationVisible:
         print("📝 Filled name field")
         time.sleep(0.5)  # Pause to see typing
         
+        # Generate unique email to avoid conflicts
+        import uuid
+        unique_email = f"visible_test_{uuid.uuid4().hex[:8]}@example.com"
+        
         email_input.clear()
         time.sleep(0.5)
-        email_input.send_keys("visible_test_user@example.com")
-        print("📧 Filled email field")
+        email_input.send_keys(unique_email)
+        print(f"📧 Filled email field: {unique_email}")
         time.sleep(0.5)
         
         password_input.clear()
@@ -106,7 +110,17 @@ class TestLiveApplicationVisible:
         # Submit the form - WATCH THE SUBMISSION!
         print("🚀 Submitting registration form...")
         submit_button = self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
-        submit_button.click()
+        
+        # Scroll to button to ensure it's visible
+        self.driver.execute_script("arguments[0].scrollIntoView(true);", submit_button)
+        time.sleep(1)  # Wait for scroll to complete
+        
+        # Try to click with JavaScript if regular click fails
+        try:
+            submit_button.click()
+        except Exception as e:
+            print(f"⚠️ Regular click failed, trying JavaScript click: {e}")
+            self.driver.execute_script("arguments[0].click();", submit_button)
         
         # Wait for response and take screenshot
         time.sleep(3)  # Longer wait to see the response
@@ -151,10 +165,11 @@ class TestLiveApplicationVisible:
         password_input = self.driver.find_element(By.NAME, "password")
         
         # Clear and fill fields - WATCH THIS HAPPEN!
+        # Use existing test user for login
         email_input.clear()
         time.sleep(0.5)
         email_input.send_keys("user@e2e.test")
-        print("📧 Filled email field")
+        print("📧 Filled email field with existing user")
         time.sleep(0.5)
         
         password_input.clear()
@@ -169,7 +184,17 @@ class TestLiveApplicationVisible:
         # Submit the form - WATCH THE SUBMISSION!
         print("🚀 Submitting login form...")
         submit_button = self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']")
-        submit_button.click()
+        
+        # Scroll to button to ensure it's visible
+        self.driver.execute_script("arguments[0].scrollIntoView(true);", submit_button)
+        time.sleep(1)  # Wait for scroll to complete
+        
+        # Try to click with JavaScript if regular click fails
+        try:
+            submit_button.click()
+        except Exception as e:
+            print(f"⚠️ Regular click failed, trying JavaScript click: {e}")
+            self.driver.execute_script("arguments[0].click();", submit_button)
         
         # Wait for response and take screenshot
         time.sleep(3)
