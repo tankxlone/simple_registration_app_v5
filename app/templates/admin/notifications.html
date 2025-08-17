@@ -1,6 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Manage Notifications - Admin Dashboard{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}Manage Notifications - Admin
+Dashboard{% endblock %} {% block content %}
 <div class="container-fluid">
   <!-- Page Header -->
   <div class="row mb-4">
@@ -83,12 +82,16 @@
     <div class="col-12">
       <div class="card border-0 shadow-sm">
         <div class="card-header bg-light">
-          <h6 class="mb-0"><i class="bi bi-pie-chart"></i> Notification Types Overview</h6>
+          <h6 class="mb-0">
+            <i class="bi bi-pie-chart"></i> Notification Types Overview
+          </h6>
         </div>
         <div class="card-body">
           <div class="row" id="notification-type-summary">
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-success bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-success bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-person-plus text-success fs-4"></i>
                 <div class="mt-2">
                   <strong id="registration-count-summary">-</strong>
@@ -97,7 +100,9 @@
               </div>
             </div>
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-info bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-info bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-box-arrow-in-right text-info fs-4"></i>
                 <div class="mt-2">
                   <strong id="login-count-summary">-</strong>
@@ -106,7 +111,9 @@
               </div>
             </div>
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-chat-dots text-warning fs-4"></i>
                 <div class="mt-2">
                   <strong id="feedback-count-summary">-</strong>
@@ -115,7 +122,9 @@
               </div>
             </div>
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-primary bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-primary bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-person-gear text-primary fs-4"></i>
                 <div class="mt-2">
                   <strong id="profile-count-summary">-</strong>
@@ -124,7 +133,9 @@
               </div>
             </div>
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-warning bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-key text-warning fs-4"></i>
                 <div class="mt-2">
                   <strong id="password-count-summary">-</strong>
@@ -133,11 +144,13 @@
               </div>
             </div>
             <div class="col-md-2 mb-2">
-              <div class="text-center p-2 rounded bg-danger bg-opacity-10 notification-type-summary-card">
+              <div
+                class="text-center p-2 rounded bg-danger bg-opacity-10 notification-type-summary-card"
+              >
                 <i class="bi bi-person-x text-danger fs-4"></i>
-                <div class="div class="mt-2">
+                <div class="mt-2">
                   <strong id="deactivation-count-summary">-</strong>
-                  <div class="div class="small text-muted">Deactivations</div>
+                  <div class="small text-muted">Deactivations</div>
                 </div>
               </div>
             </div>
@@ -178,7 +191,9 @@
                   </option>
                   <option value="profile_update">Profile Update</option>
                   <option value="password_change">Password Change</option>
-                  <option value="account_deactivation">Account Deactivation</option>
+                  <option value="account_deactivation">
+                    Account Deactivation
+                  </option>
                 </select>
               </div>
             </div>
@@ -220,41 +235,37 @@
     </div>
   </div>
 </div>
-{% endblock %} 
-
-{% block extra_css %}
+{% endblock %} {% block extra_css %}
 <style>
   .notification-type-badge {
     font-size: 0.8em;
     padding: 0.25em 0.5em;
   }
-  
+
   .notification-card {
     transition: all 0.2s ease;
   }
-  
+
   .notification-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   }
-  
+
   .notification-type-summary-card {
     transition: all 0.3s ease;
   }
-  
+
   .notification-type-summary-card:hover {
     transform: scale(1.05);
   }
-  
+
   .filter-btn.active {
     background-color: var(--bs-primary);
     color: white;
     border-color: var(--bs-primary);
   }
 </style>
-{% endblock %}
-
-{% block extra_js %}
+{% endblock %} {% block extra_js %}
 <script>
   let currentPage = 1;
   let currentPerPage = 20;
@@ -265,13 +276,17 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     console.log("=== DOM Content Loaded ===");
-    
+
     // Wait for global functions to be available
     const waitForGlobalFunctions = () => {
-      if (typeof window.getNotificationIcon === 'function' && 
-          typeof window.getNotificationColor === 'function' && 
-          typeof window.getNotificationTypeLabel === 'function') {
-        console.log("✅ Global functions available, proceeding with initialization");
+      if (
+        typeof window.getNotificationIcon === "function" &&
+        typeof window.getNotificationColor === "function" &&
+        typeof window.getNotificationTypeLabel === "function"
+      ) {
+        console.log(
+          "✅ Global functions available, proceeding with initialization",
+        );
         initializeNotifications();
       } else {
         console.log("⏳ Waiting for global functions...");
@@ -285,14 +300,14 @@
 
   function initializeNotifications() {
     console.log("=== Initializing Notifications ===");
-    
+
     console.log("Available functions:", {
       loadNotificationStats: typeof loadNotificationStats,
       loadNotificationsMain: typeof loadNotificationsMain,
       displayAdminNotifications: typeof displayAdminNotifications,
       getNotificationIcon: typeof getNotificationIcon,
       getNotificationColor: typeof getNotificationColor,
-      getNotificationTypeLabel: typeof getNotificationTypeLabel
+      getNotificationTypeLabel: typeof getNotificationTypeLabel,
     });
 
     // Add a small delay to ensure everything is ready
@@ -318,7 +333,7 @@
     // Event listeners for filters
     const unreadOnlyCheckbox = document.getElementById("unread-only");
     const eventTypeFilter = document.getElementById("event-type-filter");
-    
+
     if (unreadOnlyCheckbox) {
       unreadOnlyCheckbox.addEventListener("change", function () {
         console.log("🔄 Unread filter changed:", this.checked);
@@ -359,7 +374,7 @@
         const registrationCount = data.event_distribution.registration || 0;
         document.getElementById("registration-count").textContent =
           registrationCount;
-        
+
         // Update notification type summary
         updateNotificationTypeSummary(data.event_distribution);
       }
@@ -370,19 +385,19 @@
 
   function updateNotificationTypeSummary(eventDistribution) {
     if (!eventDistribution) return;
-    
+
     // Update each type count
-    document.getElementById("registration-count-summary").textContent = 
+    document.getElementById("registration-count-summary").textContent =
       eventDistribution.registration || 0;
-    document.getElementById("login-count-summary").textContent = 
+    document.getElementById("login-count-summary").textContent =
       eventDistribution.login || 0;
-    document.getElementById("feedback-count-summary").textContent = 
+    document.getElementById("feedback-count-summary").textContent =
       eventDistribution.feedback_submission || 0;
-    document.getElementById("profile-count-summary").textContent = 
+    document.getElementById("profile-count-summary").textContent =
       eventDistribution.profile_update || 0;
-    document.getElementById("password-count-summary").textContent = 
+    document.getElementById("password-count-summary").textContent =
       eventDistribution.password_change || 0;
-    document.getElementById("deactivation-count-summary").textContent = 
+    document.getElementById("deactivation-count-summary").textContent =
       eventDistribution.account_deactivation || 0;
   }
 
@@ -420,12 +435,22 @@
       if (response.ok) {
         const data = await response.json();
         console.log("Notifications data:", data);
-        console.log("Notifications count:", data.notifications ? data.notifications.length : 'undefined');
-        console.log("Sample notification:", data.notifications && data.notifications.length > 0 ? data.notifications[0] : 'none');
+        console.log(
+          "Notifications count:",
+          data.notifications ? data.notifications.length : "undefined",
+        );
+        console.log(
+          "Sample notification:",
+          data.notifications && data.notifications.length > 0
+            ? data.notifications[0]
+            : "none",
+        );
 
         // Check if displayNotifications function exists
         if (typeof displayAdminNotifications === "function") {
-          console.log("✅ displayAdminNotifications function found, calling it...");
+          console.log(
+            "✅ displayAdminNotifications function found, calling it...",
+          );
           displayAdminNotifications(data.notifications);
         } else {
           console.error("❌ displayAdminNotifications function not found!");
@@ -452,18 +477,33 @@
     console.log("=== displayAdminNotifications called ===");
     console.log("Notifications parameter:", notifications);
     console.log("Notifications type:", typeof notifications);
-    console.log("Notifications length:", notifications ? notifications.length : 'undefined');
-    
+    console.log(
+      "Notifications length:",
+      notifications ? notifications.length : "undefined",
+    );
+
     const container = document.getElementById("notifications-container");
     console.log("Container element:", container);
-    console.log("Container innerHTML before:", container ? container.innerHTML : 'Container not found');
-    console.log("Container visible:", container ? (container.offsetWidth > 0 && container.offsetHeight > 0) : 'N/A');
+    console.log(
+      "Container innerHTML before:",
+      container ? container.innerHTML : "Container not found",
+    );
+    console.log(
+      "Container visible:",
+      container
+        ? container.offsetWidth > 0 && container.offsetHeight > 0
+        : "N/A",
+    );
 
     if (!notifications || notifications.length === 0) {
       console.log("No notifications to display");
       if (container) {
-        container.innerHTML = '<p class="text-muted text-center">No notifications found</p>';
-        console.log("Container innerHTML after setting 'no notifications':", container.innerHTML);
+        container.innerHTML =
+          '<p class="text-muted text-center">No notifications found</p>';
+        console.log(
+          "Container innerHTML after setting 'no notifications':",
+          container.innerHTML,
+        );
       }
       return;
     }
@@ -482,18 +522,18 @@
                     <div class="d-flex align-items-start">
                         <div class="flex-shrink-0 me-3">
                             <i class="bi ${getNotificationIcon(
-                              notification.type
+                              notification.type,
                             )} text-${getNotificationColor(
-          notification.type
-        )} fs-4"></i>
+                              notification.type,
+                            )} fs-4"></i>
                         </div>
                         <div class="flex-grow-1">
                             <h6 class="card-title mb-1">
                               <span class="badge bg-${getNotificationColor(
-                                notification.type
+                                notification.type,
                               )} me-2">
                                 <i class="bi ${getNotificationIcon(
-                                  notification.type
+                                  notification.type,
                                 )}"></i>
                               </span>
                               ${getNotificationTypeLabel(notification.type)}
@@ -522,44 +562,57 @@
                                 <small class="text-muted">
                                     <i class="bi bi-tag"></i> ${notification.type.replace(
                                       "_",
-                                      " "
+                                      " ",
                                     )}
                                 </small>
                             </div>
                         </div>
                     </div>
                     <div class="flex-shrink-0">
-                        ${!notification.is_read ? `
+                        ${
+                          !notification.is_read
+                            ? `
                             <button class="btn btn-sm btn-outline-primary" onclick="markAsRead('${notification.id}')">
                                 <i class="bi bi-check-circle"></i> Mark Read
                             </button>
-                        ` : `
+                        `
+                            : `
                             <span class="badge bg-success">
                                 <i class="bi bi-check-circle-fill"></i> Read
                             </span>
-                        `}
+                        `
+                        }
                     </div>
                 </div>
             </div>
         </div>
-    `
+    `,
       )
       .join("");
 
     console.log("Generated HTML length:", html.length);
-    console.log("Generated HTML preview (first 500 chars):", html.substring(0, 500));
-    
+    console.log(
+      "Generated HTML preview (first 500 chars):",
+      html.substring(0, 500),
+    );
+
     if (container) {
       console.log("Setting container innerHTML...");
       container.innerHTML = html;
-      console.log("Container innerHTML after setting notifications:", container.innerHTML.substring(0, 500));
+      console.log(
+        "Container innerHTML after setting notifications:",
+        container.innerHTML.substring(0, 500),
+      );
       console.log("Container children count:", container.children.length);
-      console.log("Container visible after update:", container.offsetWidth > 0 && container.offsetHeight > 0);
+      console.log(
+        "Container visible after update:",
+        container.offsetWidth > 0 && container.offsetHeight > 0,
+      );
       console.log("Container style after update:", container.style.cssText);
-      
+
       // Force a reflow to ensure the content is rendered
       container.offsetHeight;
-      
+
       console.log("✅ Admin notifications displayed successfully");
     } else {
       console.error("❌ Container not found, cannot display notifications");
@@ -568,7 +621,7 @@
 
   function getNotificationIcon(eventType) {
     // Use the function from base.html instead of duplicating
-    if (typeof window.getNotificationIcon === 'function') {
+    if (typeof window.getNotificationIcon === "function") {
       return window.getNotificationIcon(eventType);
     }
     // Fallback if base.html function is not available
@@ -586,7 +639,7 @@
 
   function getNotificationTypeLabel(eventType) {
     // Use the function from base.html instead of duplicating
-    if (typeof window.getNotificationTypeLabel === 'function') {
+    if (typeof window.getNotificationTypeLabel === "function") {
       return window.getNotificationTypeLabel(eventType);
     }
     // Fallback if base.html function is not available
@@ -599,12 +652,15 @@
       account_deactivation: "Account Deactivation",
       info: "Information",
     };
-    return labels[eventType] || eventType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+    return (
+      labels[eventType] ||
+      eventType.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+    );
   }
 
   function getNotificationColor(eventType) {
     // Use the function from base.html instead of duplicating
-    if (typeof window.getNotificationColor === 'function') {
+    if (typeof window.getNotificationColor === "function") {
       return window.getNotificationColor(eventType);
     }
     // Fallback if base.html function is not available
@@ -663,19 +719,19 @@
         {
           method: "POST",
           credentials: "include",
-        }
+        },
       );
 
       if (response.ok) {
         // Refresh page notifications
         loadNotificationStats(); // Refresh stats
         loadNotificationsMain(currentPage); // Refresh current page
-        
+
         // Update global bell badge count
         if (typeof window.loadNotificationCount === "function") {
           window.loadNotificationCount();
         }
-        
+
         // Refresh notification bell dropdown
         if (typeof window.loadNotifications === "function") {
           window.loadNotifications();
@@ -697,12 +753,12 @@
         // Refresh page notifications
         loadNotificationStats(); // Refresh stats
         loadNotificationsMain(currentPage); // Refresh current page
-        
+
         // Update global bell badge count
         if (typeof window.loadNotificationCount === "function") {
           window.loadNotificationCount();
         }
-        
+
         // Refresh notification bell dropdown
         if (typeof window.loadNotifications === "function") {
           window.loadNotifications();
