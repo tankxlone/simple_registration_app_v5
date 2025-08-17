@@ -897,9 +897,12 @@
       async function loadNotifications() {
         console.log("=== Loading notifications ===");
         try {
-          const response = await fetch("/admin/api/notifications?per_page=10", {
-            credentials: "include",
-          });
+          const response = await fetch(
+            "/admin/api/notifications?per_page=10&unread_only=true",
+            {
+              credentials: "include",
+            }
+          );
 
           console.log("📡 API Response status:", response.status);
 
@@ -938,7 +941,7 @@
           container.innerHTML = `
                     <div class="text-center text-muted py-3">
                         <i class="bi bi-bell-slash fs-4"></i>
-                        <p class="mb-0">No notifications</p>
+                        <p class="mb-0">No unread notifications</p>
                     </div>
                 `;
           return;
