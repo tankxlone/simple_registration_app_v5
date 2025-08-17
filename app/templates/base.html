@@ -269,45 +269,44 @@
                 </li>
 
                 <!-- Admin Section (Hidden by default, shown via JavaScript) -->
-                <li id="admin-section">
+                <div id="admin-section">
                   <hr class="dropdown-divider" />
                   <h6 class="dropdown-header">
                     <i class="bi bi-shield-check me-2"></i>Admin Panel
                   </h6>
-                </li>
-
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="{{ url_for('admin.manage_users_page') }}"
-                  >
-                    <i class="bi bi-people me-2"></i>Manage Users
-                  </a>
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="{{ url_for('admin.manage_feedback_page') }}"
-                  >
-                    <i class="bi bi-chat-square-text me-2"></i>Manage Feedback
-                  </a>
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="{{ url_for('admin.manage_notifications_page') }}"
-                  >
-                    <i class="bi bi-bell me-2"></i>Notifications
-                  </a>
-                </li>
-                <li>
-                  <a
-                    class="dropdown-item"
-                    href="{{ url_for('admin.export_feedback_csv') }}"
-                  >
-                    <i class="bi bi-download me-2"></i>Export Data
-                  </a>
-                </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_users_page') }}"
+                    >
+                      <i class="bi bi-people me-2"></i>Manage Users
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_feedback_page') }}"
+                    >
+                      <i class="bi bi-chat-square-text me-2"></i>Manage Feedback
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.manage_notifications_page') }}"
+                    >
+                      <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{{ url_for('admin.export_feedback_csv') }}"
+                    >
+                      <i class="bi bi-download me-2"></i>Export Data
+                    </a>
+                  </li>
+                </div>
 
                 <!-- Quick Actions Section -->
                 <li>
@@ -887,52 +886,16 @@
           // Create action buttons for registration notifications
           let actionButtons = "";
           if (notification.type === "registration" && notification.event_data) {
-            // Check if there are any approval/rejection notifications for this user
-            const hasApprovalNotification = notifications.some(
-              (n) =>
-                (n.type === "user_approval" || n.type === "user_rejection") &&
-                n.user_id === notification.event_data.user_id
-            );
-
-            // Only show action buttons if user hasn't been processed yet
-            if (!hasApprovalNotification) {
-              actionButtons = `
-                <div class="notification-actions mt-2 d-flex gap-2">
-                  <button class="btn btn-sm btn-success" onclick="approveUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
-                    <i class="bi bi-check-circle me-1"></i>Approve
-                  </button>
-                  <button class="btn btn-sm btn-danger" onclick="rejectUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
-                    <i class="bi bi-x-circle me-1"></i>Reject
-                  </button>
-                </div>
-              `;
-            } else {
-              // Show status instead of action buttons
-              const approvalNotification = notifications.find(
-                (n) =>
-                  (n.type === "user_approval" || n.type === "user_rejection") &&
-                  n.user_id === notification.event_data.user_id
-              );
-              const status =
-                approvalNotification.type === "user_approval"
-                  ? "Approved"
-                  : "Rejected";
-              const statusClass =
-                approvalNotification.type === "user_approval"
-                  ? "success"
-                  : "danger";
-              actionButtons = `
-                <div class="notification-actions mt-2">
-                  <span class="badge bg-${statusClass}">
-                    <i class="bi bi-${
-                      approvalNotification.type === "user_approval"
-                        ? "check-circle"
-                        : "x-circle"
-                    } me-1"></i>${status}
-                  </span>
-                </div>
-              `;
-            }
+            actionButtons = `
+              <div class="notification-actions mt-2 d-flex gap-2">
+                <button class="btn btn-sm btn-success" onclick="approveUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                  <i class="bi bi-check-circle me-1"></i>Approve
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="rejectUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                  <i class="bi bi-x-circle me-1"></i>Reject
+                </button>
+              </div>
+            `;
           }
 
           html += `
@@ -971,13 +934,13 @@
         const labels = {
           registration: "Registration",
           login: "Login",
-          feedback: "Feedback",
-          first_feedback: "First Feedback",
+          feedback_submission: "Feedback",
           profile_update: "Profile",
           password_change: "Password",
           account_deactivation: "Account",
           user_approval: "User Approved",
           user_rejection: "User Rejected",
+          first_feedback_submission: "First Feedback",
           info: "Info",
         };
         return labels[type] || type;
@@ -987,13 +950,13 @@
         const colors = {
           registration: "success",
           login: "info",
-          feedback: "warning",
-          first_feedback: "primary",
+          feedback_submission: "warning",
           profile_update: "primary",
           password_change: "danger",
           account_deactivation: "danger",
           user_approval: "success",
           user_rejection: "danger",
+          first_feedback_submission: "primary",
           info: "secondary",
         };
         return colors[type] || "secondary";
@@ -1003,13 +966,13 @@
         const icons = {
           registration: "bi-person-plus",
           login: "bi-box-arrow-in-right",
-          feedback: "bi-chat-dots",
-          first_feedback: "bi-star",
+          feedback_submission: "bi-chat-dots",
           profile_update: "bi-person-gear",
           password_change: "bi-key",
           account_deactivation: "bi-person-x",
           user_approval: "bi-check-circle",
           user_rejection: "bi-x-circle",
+          first_feedback_submission: "bi-star",
           info: "bi-info-circle",
         };
         return icons[type] || "bi-bell";
@@ -1029,11 +992,6 @@
         if (typeof approveUser === "function") {
           approveUser(userId);
         } else {
-          // Refresh notifications before redirecting
-          if (typeof window.loadNotifications === "function") {
-            console.log("🔄 Refreshing notifications before redirect...");
-            window.loadNotifications();
-          }
           window.location.href = "/admin/users";
         }
       }
@@ -1045,11 +1003,6 @@
         if (typeof rejectUser === "function") {
           rejectUser(userId);
         } else {
-          // Refresh notifications before redirecting
-          if (typeof window.loadNotifications === "function") {
-            console.log("🔄 Refreshing notifications before redirect...");
-            window.loadNotifications();
-          }
           window.location.href = "/admin/users";
         }
       }
