@@ -609,7 +609,7 @@ def manage_notifications():
                 'user_email': user.email if user else 'N/A',
                 'event_data': notification.event_data,
                 'is_read': notification.read,
-                'created_at': notification.timestamp.strftime('%Y-%m-%d %H:%M IST'),
+                'created_at': notification.timestamp.strftime('%Y-%m-%d %H:%M'),
                 'created_at_relative': _get_relative_time(notification.timestamp)
             })
         
