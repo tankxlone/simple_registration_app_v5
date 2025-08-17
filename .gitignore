@@ -84,6 +84,23 @@ coverage.xml
 *.cover
 .hypothesis/
 
+# Test Screenshots and Artifacts
+test_screenshots/
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.webp
+
+# Selenium and WebDriver
+chromedriver
+geckodriver
+*.log
+webdriver.log
+
 # Jupyter Notebook
 .ipynb_checkpoints
 
@@ -129,3 +146,6 @@ dmypy.json
 # Temporary files
 *.tmp
 *.temp
+
+# Application specific
+cookies_new.txt
