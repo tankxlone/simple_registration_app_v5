@@ -675,6 +675,11 @@
         if (typeof window.loadNotificationCount === "function") {
           window.loadNotificationCount();
         }
+        
+        // Refresh notification bell dropdown
+        if (typeof window.loadNotifications === "function") {
+          window.loadNotifications();
+        }
       }
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
@@ -696,6 +701,11 @@
         // Update global bell badge count
         if (typeof window.loadNotificationCount === "function") {
           window.loadNotificationCount();
+        }
+        
+        // Refresh notification bell dropdown
+        if (typeof window.loadNotifications === "function") {
+          window.loadNotifications();
         }
       }
     } catch (error) {

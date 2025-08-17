@@ -1,6 +1,5 @@
-{% extends "base.html" %}
-{% block title %}Admin Dashboard - FeedbackHub{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}Admin Dashboard - FeedbackHub{%
+endblock %} {% block content %}
 <div class="container-fluid">
   <!-- Page Header -->
   <div class="row mb-5">
@@ -629,6 +628,11 @@
       if (response.ok) {
         // Reload notifications to update the display
         loadNotificationsSimple();
+
+        // Refresh notification bell dropdown
+        if (typeof window.loadNotifications === "function") {
+          window.loadNotifications();
+        }
       }
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
@@ -645,6 +649,11 @@
       if (response.ok) {
         // Reload notifications to update the display
         loadNotificationsSimple();
+
+        // Refresh notification bell dropdown
+        if (typeof window.loadNotifications === "function") {
+          window.loadNotifications();
+        }
       }
     } catch (error) {
       console.error("Failed to mark all notifications as read:", error);
