@@ -130,6 +130,28 @@
         margin-left: 0.25rem;
       }
 
+      /* User Avatar Styles */
+      .user-avatar {
+        position: relative;
+        width: 32px;
+        height: 32px;
+      }
+
+      .user-avatar-letter {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+        text-transform: uppercase;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
       /* Footer positioning fixes */
       body {
         min-height: 100vh;
@@ -234,13 +256,23 @@
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <img
-                  src="{{ url_for('static', filename='bisag_logo.png') }}"
-                  alt="User Avatar"
-                  class="rounded-circle me-2"
-                  width="32"
-                  height="32"
-                />
+                <div id="user-avatar" class="user-avatar me-2">
+                  <img
+                    src="{{ url_for('static', filename='bisag_logo.png') }}"
+                    alt="User Avatar"
+                    class="rounded-circle"
+                    width="32"
+                    height="32"
+                    id="user-avatar-img"
+                  />
+                  <div
+                    id="user-avatar-letter"
+                    class="user-avatar-letter"
+                    style="display: none"
+                  >
+                    <span id="user-avatar-text">U</span>
+                  </div>
+                </div>
                 <span id="user-name">User</span>
               </a>
 
@@ -616,10 +648,30 @@
           document.getElementById("user-dropdown").style.display = "block";
 
           // Update user info
-          const userAvatar = document.querySelector("#user-dropdown img");
-          if (userAvatar) {
-            userAvatar.src = user.avatar_url || "/static/default_avatar.png";
+          const userAvatarImg = document.getElementById("user-avatar-img");
+          const userAvatarLetter =
+            document.getElementById("user-avatar-letter");
+          const userAvatarText = document.getElementById("user-avatar-text");
+
+          if (userAvatarImg && userAvatarLetter && userAvatarText) {
+            // Check if user has an avatar image
+            if (
+              user.avatar_url &&
+              user.avatar_url !== "/static/default_avatar.png"
+            ) {
+              // Show image avatar
+              userAvatarImg.style.display = "block";
+              userAvatarLetter.style.display = "none";
+              userAvatarImg.src = user.avatar_url;
+            } else {
+              // Show letter avatar with first letter of name
+              userAvatarImg.style.display = "none";
+              userAvatarLetter.style.display = "flex";
+              const firstName = user.name ? user.name.split(" ")[0] : "U";
+              userAvatarText.textContent = firstName.charAt(0).toUpperCase();
+            }
           }
+
           document.getElementById("user-name").textContent =
             user.name || "User";
 
