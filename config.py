@@ -55,6 +55,9 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = os.environ.get('TESTING_DATABASE_URL') or 'postgresql://postgres:mysecretpassword@localhost:5432/registration_db_v5_testing'
     WTF_CSRF_ENABLED = False
+    
+    # Disable rate limiting for testing
+    RATELIMIT_DEFAULT = "1000 per minute"  # Much higher limit for testing
 
 config = {
     'development': DevelopmentConfig,
