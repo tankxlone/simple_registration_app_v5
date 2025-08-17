@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -469,8 +469,8 @@
             console.log(
               "Available global objects:",
               Object.keys(window).filter(
-                (key) => key.includes("Auth") || key.includes("App"),
-              ),
+                (key) => key.includes("Auth") || key.includes("App")
+              )
             );
           }
 
@@ -492,7 +492,7 @@
         // Prevent duplicate calls
         if (authCheckInProgress || authCheckCompleted) {
           console.log(
-            "Auth check already in progress or completed, skipping...",
+            "Auth check already in progress or completed, skipping..."
           );
           return;
         }
@@ -515,13 +515,15 @@
               !data.user.has_submitted_first_feedback
             ) {
               console.log(
-                "⚠️ User needs to submit first feedback, redirecting...",
+                "⚠️ User needs to submit first feedback, redirecting..."
               );
-              
+
               // Check if user is already on the feedback submit page to prevent redirect loop
               const currentPath = window.location.pathname;
-              if (currentPath === '/feedback/submit') {
-                console.log("✅ User is already on feedback submit page, not redirecting");
+              if (currentPath === "/feedback/submit") {
+                console.log(
+                  "✅ User is already on feedback submit page, not redirecting"
+                );
               } else {
                 // Redirect to feedback submission page
                 window.location.href = "/feedback/submit";
@@ -561,7 +563,7 @@
 
         // Check if notification dropdown container exists
         const container = document.getElementById(
-          "notification-dropdown-container",
+          "notification-dropdown-container"
         );
         if (!container) {
           console.error("❌ Notification dropdown container not found!");
@@ -602,7 +604,7 @@
             "   👤 User authenticated:",
             user.name,
             "Role:",
-            user.role,
+            user.role
           );
 
           // Hide login/register buttons
@@ -624,19 +626,19 @@
 
           // Check if user has submitted feedback and hide/show submit button
           const submitFeedbackSection = document.getElementById(
-            "submit-feedback-section",
+            "submit-feedback-section"
           );
           if (submitFeedbackSection) {
             // Check if user has submitted feedback
             if (user.has_submitted_feedback) {
               submitFeedbackSection.style.display = "none";
               console.log(
-                "   📝 User has submitted feedback, hiding submit button",
+                "   📝 User has submitted feedback, hiding submit button"
               );
             } else {
               submitFeedbackSection.style.display = "block";
               console.log(
-                "   📝 User has not submitted feedback, showing submit button",
+                "   📝 User has not submitted feedback, showing submit button"
               );
             }
           }
@@ -644,20 +646,20 @@
           // Show admin section and links if user is admin
           const adminSection = document.getElementById("admin-section");
           const adminDashboardLink = document.getElementById(
-            "admin-dashboard-link",
+            "admin-dashboard-link"
           );
           const adminNotificationsLink = document.getElementById(
-            "admin-notifications-link",
+            "admin-notifications-link"
           );
 
           console.log("   🔍 Admin section element found:", !!adminSection);
           console.log(
             "   🔍 Admin dashboard link found:",
-            !!adminDashboardLink,
+            !!adminDashboardLink
           );
           console.log(
             "   🔍 Admin notifications link found:",
-            !!adminNotificationsLink,
+            !!adminNotificationsLink
           );
 
           if (user.role === "admin") {
@@ -691,10 +693,10 @@
           // Hide admin section and links
           const adminSection = document.getElementById("admin-section");
           const adminDashboardLink = document.getElementById(
-            "admin-dashboard-link",
+            "admin-dashboard-link"
           );
           const adminNotificationsLink = document.getElementById(
-            "admin-notifications-link",
+            "admin-notifications-link"
           );
 
           if (adminDashboardLink) adminDashboardLink.style.display = "none";
@@ -750,7 +752,7 @@
       function showNotificationDropdown() {
         console.log("=== Showing notification dropdown ===");
         const container = document.getElementById(
-          "notification-dropdown-container",
+          "notification-dropdown-container"
         );
         if (container) {
           container.style.display = "block";
@@ -758,7 +760,7 @@
 
           // Also check if the notification bell is visible
           const notificationBell = document.getElementById(
-            "notification-toggle",
+            "notification-toggle"
           );
           if (notificationBell) {
             console.log("✅ Notification bell found and visible");
@@ -778,7 +780,7 @@
         }
 
         const container = document.getElementById(
-          "notification-dropdown-container",
+          "notification-dropdown-container"
         );
         if (container) {
           container.style.display = "none";
@@ -837,7 +839,7 @@
             console.log("📊 Notifications data:", data);
             console.log(
               "📝 Notifications count:",
-              data.notifications ? data.notifications.length : "undefined",
+              data.notifications ? data.notifications.length : "undefined"
             );
             console.log("🔢 Unread count:", data.unread_count);
 
@@ -846,7 +848,7 @@
           } else {
             console.error(
               "❌ Failed to load notifications. Status:",
-              response.status,
+              response.status
             );
             const errorData = await response.json().catch(() => ({}));
             console.error("❌ Error data:", errorData);
@@ -885,26 +887,62 @@
           // Create action buttons for registration notifications
           let actionButtons = "";
           if (notification.type === "registration" && notification.event_data) {
-            actionButtons = `
-              <div class="notification-actions mt-2 d-flex gap-2">
-                <button class="btn btn-sm btn-success" onclick="approveUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
-                  <i class="bi bi-check-circle me-1"></i>Approve
-                </button>
-                <button class="btn btn-sm btn-danger" onclick="rejectUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
-                  <i class="bi bi-x-circle me-1"></i>Reject
-                </button>
-              </div>
-            `;
+            // Check if there are any approval/rejection notifications for this user
+            const hasApprovalNotification = notifications.some(
+              (n) =>
+                (n.type === "user_approval" || n.type === "user_rejection") &&
+                n.user_id === notification.event_data.user_id
+            );
+
+            // Only show action buttons if user hasn't been processed yet
+            if (!hasApprovalNotification) {
+              actionButtons = `
+                <div class="notification-actions mt-2 d-flex gap-2">
+                  <button class="btn btn-sm btn-success" onclick="approveUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                    <i class="bi bi-check-circle me-1"></i>Approve
+                  </button>
+                  <button class="btn btn-sm btn-danger" onclick="rejectUserFromDropdown('${notification.event_data.user_id}', '${notification.event_data.email}')">
+                    <i class="bi bi-x-circle me-1"></i>Reject
+                  </button>
+                </div>
+              `;
+            } else {
+              // Show status instead of action buttons
+              const approvalNotification = notifications.find(
+                (n) =>
+                  (n.type === "user_approval" || n.type === "user_rejection") &&
+                  n.user_id === notification.event_data.user_id
+              );
+              const status =
+                approvalNotification.type === "user_approval"
+                  ? "Approved"
+                  : "Rejected";
+              const statusClass =
+                approvalNotification.type === "user_approval"
+                  ? "success"
+                  : "danger";
+              actionButtons = `
+                <div class="notification-actions mt-2">
+                  <span class="badge bg-${statusClass}">
+                    <i class="bi bi-${
+                      approvalNotification.type === "user_approval"
+                        ? "check-circle"
+                        : "x-circle"
+                    } me-1"></i>${status}
+                  </span>
+                </div>
+              `;
+            }
           }
 
           html += `
                     <div class="notification-item ${unreadClass}">
                         <div class="notification-message">
                             <span class="badge bg-${getNotificationColor(
-                              notification.type,
+                              notification.type
                             )} me-2" style="font-size: 0.7em;">
                                 <i class="bi ${getNotificationIcon(
-                                  notification.type,
+                                  notification.type
                                 )}"></i>
                             </span>
                             ${notification.message}
@@ -933,13 +971,13 @@
         const labels = {
           registration: "Registration",
           login: "Login",
-          feedback_submission: "Feedback",
+          feedback: "Feedback",
+          first_feedback: "First Feedback",
           profile_update: "Profile",
           password_change: "Password",
           account_deactivation: "Account",
           user_approval: "User Approved",
           user_rejection: "User Rejected",
-          first_feedback_submission: "First Feedback",
           info: "Info",
         };
         return labels[type] || type;
@@ -949,13 +987,13 @@
         const colors = {
           registration: "success",
           login: "info",
-          feedback_submission: "warning",
+          feedback: "warning",
+          first_feedback: "primary",
           profile_update: "primary",
           password_change: "danger",
           account_deactivation: "danger",
           user_approval: "success",
           user_rejection: "danger",
-          first_feedback_submission: "primary",
           info: "secondary",
         };
         return colors[type] || "secondary";
@@ -965,13 +1003,13 @@
         const icons = {
           registration: "bi-person-plus",
           login: "bi-box-arrow-in-right",
-          feedback_submission: "bi-chat-dots",
+          feedback: "bi-chat-dots",
+          first_feedback: "bi-star",
           profile_update: "bi-person-gear",
           password_change: "bi-key",
           account_deactivation: "bi-person-x",
           user_approval: "bi-check-circle",
           user_rejection: "bi-x-circle",
-          first_feedback_submission: "bi-star",
           info: "bi-info-circle",
         };
         return icons[type] || "bi-bell";
@@ -986,22 +1024,32 @@
       // Helper functions for dropdown action buttons
       function approveUserFromDropdown(userId, userEmail) {
         console.log(
-          `🔔 Approving user from dropdown: ${userId} (${userEmail})`,
+          `🔔 Approving user from dropdown: ${userId} (${userEmail})`
         );
         if (typeof approveUser === "function") {
           approveUser(userId);
         } else {
+          // Refresh notifications before redirecting
+          if (typeof window.loadNotifications === "function") {
+            console.log("🔄 Refreshing notifications before redirect...");
+            window.loadNotifications();
+          }
           window.location.href = "/admin/users";
         }
       }
 
       function rejectUserFromDropdown(userId, userEmail) {
         console.log(
-          `🔔 Rejecting user from dropdown: ${userId} (${userEmail})`,
+          `🔔 Rejecting user from dropdown: ${userId} (${userEmail})`
         );
         if (typeof rejectUser === "function") {
           rejectUser(userId);
         } else {
+          // Refresh notifications before redirecting
+          if (typeof window.loadNotifications === "function") {
+            console.log("🔄 Refreshing notifications before redirect...");
+            window.loadNotifications();
+          }
           window.location.href = "/admin/users";
         }
       }
@@ -1017,7 +1065,7 @@
             {
               method: "POST",
               credentials: "include",
-            },
+            }
           );
 
           if (response.ok) {
@@ -1037,7 +1085,7 @@
             {
               method: "POST",
               credentials: "include",
-            },
+            }
           );
 
           if (response.ok) {
@@ -1052,7 +1100,7 @@
 
       function updateBellTimestamps() {
         const timeElements = document.querySelectorAll(
-          ".notification-bell-time",
+          ".notification-bell-time"
         );
         timeElements.forEach((element) => {
           const timestamp = element.getAttribute("data-timestamp");
@@ -1087,7 +1135,7 @@
           console.log("🔌 Initializing Socket.IO connection...");
           console.log(
             "🔌 Socket.IO library available:",
-            typeof io !== "undefined",
+            typeof io !== "undefined"
           );
           console.log("🔌 io function:", io);
 
@@ -1124,7 +1172,7 @@
             if (data.unread_count !== undefined) {
               console.log(
                 "   🔢 Updating notification badge to:",
-                data.unread_count,
+                data.unread_count
               );
               updateNotificationBadge(data.unread_count);
             }
@@ -1525,7 +1573,7 @@
 
         // Also hide any other admin-related elements
         const adminElements = document.querySelectorAll(
-          '[href*="admin"], [href*="manage"], [href*="export"]',
+          '[href*="admin"], [href*="manage"], [href*="export"]'
         );
         adminElements.forEach((element) => {
           if (element.closest("#admin-section")) {
@@ -1581,7 +1629,7 @@
             await Auth.logout();
           } else {
             console.log(
-              "   ⚠️ Auth.logout not available, using fallback logout",
+              "   ⚠️ Auth.logout not available, using fallback logout"
             );
             // Fallback logout if Auth object is not available
             await fallbackLogout();

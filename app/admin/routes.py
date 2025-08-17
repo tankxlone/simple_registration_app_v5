@@ -274,6 +274,19 @@ def approve_user(user_id):
         user.approval_status = 'approved'
         db.session.commit()
         
+        # Delete old registration notification for this user
+        from app.models import Notification
+        old_registration_notifications = Notification.query.filter_by(
+            type='registration',
+            user_id=user.id
+        ).all()
+        
+        for old_notification in old_registration_notifications:
+            db.session.delete(old_notification)
+            print(f"DEBUG: Deleted old registration notification: {old_notification.id}")
+        
+        db.session.commit()
+        
         # Create notification for user approval
         from app.services.notification_service import send_admin_notification
         print(f"DEBUG: About to send admin notification for user approval: {user.name}")
@@ -307,6 +320,19 @@ def reject_user(user_id):
             return jsonify({'error': 'User is not pending approval'}), 400
         
         user.approval_status = 'rejected'
+        db.session.commit()
+        
+        # Delete old registration notification for this user
+        from app.models import Notification
+        old_registration_notifications = Notification.query.filter_by(
+            type='registration',
+            user_id=user.id
+        ).all()
+        
+        for old_notification in old_registration_notifications:
+            db.session.delete(old_notification)
+            print(f"DEBUG: Deleted old registration notification: {old_notification.id}")
+        
         db.session.commit()
         
         # Create notification for user rejection

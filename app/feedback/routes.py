@@ -60,9 +60,9 @@ def welcome_feedback():
             from app.services.notification_service import send_admin_notification
             send_admin_notification(
                 message=f'User {user.name} has submitted new feedback with {rating_int}/5 rating. Sentiment: {sentiment_label} (score: {sentiment_score:.2f})',
-                type='feedback_submission',
+                type='feedback',
                 user_id=user.id,
-                event_data={'rating': rating_int, 'sentiment': sentiment_label, 'sentiment_score': sentiment_score}
+                event_data={'rating': rating_int, 'sentiment': sentiment_score}
             )
             
             db.session.add(feedback)
@@ -136,7 +136,7 @@ def submit_feedback():
                 from app.services.notification_service import send_admin_notification
                 send_admin_notification(
                     message=f'User {user.name} has submitted their first feedback after approval with {rating_int}/5 rating. Sentiment: {sentiment_label} (score: {sentiment_score:.2f})',
-                    type='first_feedback_submission',
+                    type='first_feedback',
                     user_id=user.id,
                     event_data={'rating': rating_int, 'sentiment': sentiment_label, 'sentiment_score': sentiment_score, 'is_first': True}
                 )
@@ -201,7 +201,7 @@ def submit_feedback():
             from app.services.notification_service import send_admin_notification
             send_admin_notification(
                 message=f'User {user.name} has submitted new feedback with {rating}/5 rating.',
-                type='feedback_submission',
+                type='feedback',
                 user_id=current_user_id,
                 event_data={'rating': rating, 'sentiment': sentiment_label, 'sentiment_score': sentiment_score}
             )

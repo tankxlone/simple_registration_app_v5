@@ -160,7 +160,7 @@ class Notification(db.Model):
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     message = db.Column(db.Text, nullable=False)
-    type = db.Column(db.String(20), nullable=False) # 'success', 'info', 'warning', 'error'
+    type = db.Column(db.String(50), nullable=False) # 'success', 'info', 'warning', 'error'
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     read = db.Column(db.Boolean, default=False)
     recipient_role = db.Column(db.String(20), default='admin') # 'admin' or 'user'

@@ -641,6 +641,12 @@ block content %}
       if (response.ok) {
         App.showFlashMessage("User approved successfully!", "success");
         loadUsers(currentPage);
+
+        // Refresh notification dropdown to update action buttons
+        if (typeof window.loadNotifications === "function") {
+          console.log("🔄 Refreshing notifications after user approval...");
+          window.loadNotifications();
+        }
       } else {
         const data = await response.json();
         App.showFlashMessage(data.error || "Failed to approve user", "danger");
@@ -669,6 +675,12 @@ block content %}
       if (response.ok) {
         App.showFlashMessage("User rejected successfully!", "success");
         loadUsers(currentPage);
+        
+        // Refresh notification dropdown to update action buttons
+        if (typeof window.loadNotifications === "function") {
+          console.log("🔄 Refreshing notifications after user rejection...");
+          window.loadNotifications();
+        }
       } else {
         const data = await response.json();
         App.showFlashMessage(data.error || "Failed to reject user", "danger");
