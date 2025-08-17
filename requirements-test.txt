@@ -5,6 +5,11 @@ pytest-flask>=1.3.0
 factory-boy>=3.3.0
 coverage>=7.4.0
 
-# For future E2E testing with Selenium
-# selenium>=4.18.0
-# webdriver-manager>=4.0.0
+# E2E Testing with Selenium
+selenium>=4.18.0
+webdriver-manager>=4.0.0
+pytest-selenium>=4.0.0
+
+# Additional testing utilities
+pytest-html>=4.1.0  # HTML test reports
+pytest-xdist>=3.5.0  # Parallel test execution
