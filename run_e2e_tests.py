@@ -80,6 +80,9 @@ def run_specific_test(test_name, visible=False):
     if "TestProperAppFlow" in test_name:
         test_file = "tests/e2e/test_proper_flow.py"
         visible = True  # Always run proper flow tests in visible mode
+    elif "TestComprehensiveWorkflows" in test_name:
+        test_file = "tests/e2e/test_comprehensive_workflows.py"
+        visible = True  # Always run comprehensive tests in visible mode
     elif visible:
         test_file = "tests/e2e/test_visible_demo.py"
     else:
@@ -154,6 +157,14 @@ def show_test_options():
     print("   test_3_visible_login_demo            - Login with registered user")
     print("   test_4_visible_navigation_demo       - Navigate between pages")
     print("   test_5_visible_form_validation_demo  - Form validation errors")
+    print("")
+    print("🎯 COMPREHENSIVE WORKFLOW TESTS (All scenarios):")
+    print("   test_1_user_registration_and_login_workflow  - Complete registration & login flow")
+    print("   test_2_invalid_input_validation             - Validation errors for invalid inputs")
+    print("   test_3_feedback_submission_workflow         - User login → Submit feedback → Success")
+    print("   test_4_invalid_feedback_validation          - Empty feedback blocked by validation")
+    print("   test_5_admin_dashboard_workflow             - Admin login → Notification panel")
+    print("   test_6_notification_badge_updates           - Mark as read → Badge count decreases")
     print("")
     print("🚀 HEADLESS TESTS (Fast, no visible browser):")
     print("   test_home_page_loads                 - Check home page loads")
