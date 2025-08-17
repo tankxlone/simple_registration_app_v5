@@ -19,49 +19,17 @@ from app.models import User
 @pytest.fixture(scope="session")
 def app():
     """Create and configure a test app instance for E2E testing."""
-    # Create a temporary file for the test database
-    db_fd, db_path = tempfile.mkstemp()
+    from config import TestingConfig
     
-    app = create_app()
+    app = create_app(TestingConfig)
     app.config.update({
-        'TESTING': True,
-        'SQLALCHEMY_DATABASE_URI': f'sqlite:///{db_path}',
-        'WTF_CSRF_ENABLED': False,
         'SECRET_KEY': 'e2e-test-secret-key',
         'SERVER_NAME': 'localhost:5000'  # For URL generation
     })
     
-    # Create the database and load test data
-    with app.app_context():
-        db.create_all()
-        
-        # Create test admin user
-        admin = User(
-            name='E2E Admin',
-            email='admin@e2e.test',
-            role='admin',
-            approval_status='approved'
-        )
-        admin.set_password('AdminPass123!')
-        db.session.add(admin)
-        
-        # Create test regular user
-        user = User(
-            name='E2E User',
-            email='user@e2e.test',
-            role='user',
-            approval_status='approved'
-        )
-        user.set_password('UserPass123!')
-        db.session.add(user)
-        
-        db.session.commit()
-        yield app
-        db.session.remove()
-        db.drop_all()
-    
-    os.close(db_fd)
-    os.unlink(db_path)
+    # Note: Database initialization is handled by init_testing_db.py
+    # This fixture just provides the app instance
+    yield app
 
 
 @pytest.fixture(scope="session")

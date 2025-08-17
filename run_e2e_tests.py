@@ -57,7 +57,7 @@ def run_visible_tests():
     
     cmd = [
         "./venv/bin/python3", "-m", "pytest",
-        "tests/e2e/test_live_app_visible.py",
+        "tests/e2e/test_visible_demo.py",
         "-v",
         "-s",  # Show print statements
         "--tb=short"
@@ -77,7 +77,13 @@ def run_visible_tests():
 
 def run_specific_test(test_name, visible=False):
     """Run a specific test"""
-    test_file = "tests/e2e/test_live_app_visible.py" if visible else "tests/e2e/test_live_app.py"
+    if "TestProperAppFlow" in test_name:
+        test_file = "tests/e2e/test_proper_flow.py"
+        visible = True  # Always run proper flow tests in visible mode
+    elif visible:
+        test_file = "tests/e2e/test_visible_demo.py"
+    else:
+        test_file = "tests/e2e/test_live_app.py"
     
     print(f"🎯 Running specific test: {test_name}")
     print(f"   Mode: {'Visible' if visible else 'Headless'}")
@@ -103,6 +109,24 @@ def run_specific_test(test_name, visible=False):
         print(f"\n❌ Test '{test_name}' failed with exit code: {e.returncode}")
         return False
 
+def init_testing_database():
+    """Initialize the testing database"""
+    print("🧪 Initializing testing database...")
+    
+    cmd = ["./venv/bin/python3", "init_testing_db.py"]
+    
+    # Set environment variables
+    env = os.environ.copy()
+    env['PYTHONPATH'] = f"./venv/lib/python3.12/site-packages:{env.get('PYTHONPATH', '')}"
+    
+    try:
+        result = subprocess.run(cmd, check=True, env=env)
+        print("✅ Testing database initialized successfully!")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"❌ Failed to initialize testing database: {e}")
+        return False
+
 def check_flask_app():
     """Check if Flask app is running"""
     import requests
@@ -124,10 +148,12 @@ def show_test_options():
     """Show available test options"""
     print("\n📋 Available Test Options:")
     print("")
-    print("🎭 VISIBLE TESTS (Real-time browser window):")
-    print("   test_visible_navigation_workflow     - Navigate between pages")
-    print("   test_visible_registration_workflow   - Register new user (see form filling)")
-    print("   test_visible_login_workflow          - Login workflow")
+    print("🎭 VISIBLE DEMO TESTS (Real-time browser window):")
+    print("   test_1_visible_home_page_demo        - Home page navigation")
+    print("   test_2_visible_registration_demo     - Complete registration with random data")
+    print("   test_3_visible_login_demo            - Login with registered user")
+    print("   test_4_visible_navigation_demo       - Navigate between pages")
+    print("   test_5_visible_form_validation_demo  - Form validation errors")
     print("")
     print("🚀 HEADLESS TESTS (Fast, no visible browser):")
     print("   test_home_page_loads                 - Check home page loads")
@@ -156,6 +182,10 @@ def main():
         if not check_flask_app():
             return 1
         return 0
+    
+    # Initialize testing database
+    if not init_testing_database():
+        return 1
     
     # Check Flask app before running tests
     if not check_flask_app():
