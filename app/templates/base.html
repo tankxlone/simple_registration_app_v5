@@ -1057,11 +1057,17 @@
       window.getNotificationIcon = getNotificationIcon;
       window.markNotificationRead = markNotificationRead;
 
-      // Global approval functions for bell dropdown
+            // Global approval functions for bell dropdown
       async function approveUser(userId) {
         try {
-          // Confirm the action
-          if (!confirm("Are you sure you want to approve this user?")) {
+          // Show styled confirmation dialog
+          const confirmed = await showStyledConfirmDialog(
+            "Approve User",
+            "Are you sure you want to approve this user?",
+            "success"
+          );
+          
+          if (!confirmed) {
             return;
           }
 
@@ -1074,13 +1080,12 @@
           });
 
           if (response.ok) {
-            // Show success message
-            if (typeof App !== "undefined" && App.showFlashMessage) {
-              App.showFlashMessage("User approved successfully!", "success");
-            } else {
-              alert("User approved successfully!");
-            }
-
+            // Show success message with proper styling
+            showStyledNotification("User approved successfully!", "success");
+            
+            // Remove the specific notification from dropdown immediately
+            removeNotificationFromDropdown(userId, "registration");
+            
             // Refresh notification dropdown to update action buttons
             if (typeof window.loadNotifications === "function") {
               console.log("🔄 Refreshing notifications after user approval...");
@@ -1089,27 +1094,25 @@
           } else {
             const data = await response.json();
             const errorMsg = data.error || "Failed to approve user";
-            if (typeof App !== "undefined" && App.showFlashMessage) {
-              App.showFlashMessage(errorMsg, "danger");
-            } else {
-              alert(errorMsg);
-            }
+            showStyledNotification(errorMsg, "danger");
           }
         } catch (error) {
           console.error("Failed to approve user:", error);
           const errorMsg = "An error occurred while approving user";
-          if (typeof App !== "undefined" && App.showFlashMessage) {
-            App.showFlashMessage(errorMsg, "danger");
-          } else {
-            alert(errorMsg);
-          }
+          showStyledNotification(errorMsg, "danger");
         }
       }
 
       async function rejectUser(userId) {
         try {
-          // Confirm the action
-          if (!confirm("Are you sure you want to reject this user?")) {
+          // Show styled confirmation dialog
+          const confirmed = await showStyledConfirmDialog(
+            "Reject User",
+            "Are you sure you want to reject this user?",
+            "danger"
+          );
+          
+          if (!confirmed) {
             return;
           }
 
@@ -1122,38 +1125,194 @@
           });
 
           if (response.ok) {
-            // Show success message
-            if (typeof App !== "undefined" && App.showFlashMessage) {
-              App.showFlashMessage("User rejected successfully!", "success");
-            } else {
-              alert("User rejected successfully!");
-            }
-
+            // Show success message with proper styling
+            showStyledNotification("User rejected successfully!", "success");
+            
+            // Remove the specific notification from dropdown immediately
+            removeNotificationFromDropdown(userId, "registration");
+            
             // Refresh notification dropdown to update action buttons
             if (typeof window.loadNotifications === "function") {
-              console.log(
-                "🔄 Refreshing notifications after user rejection..."
-              );
+              console.log("🔄 Refreshing notifications after user rejection...");
               window.loadNotifications();
             }
           } else {
             const data = await response.json();
             const errorMsg = data.error || "Failed to reject user";
-            if (typeof App !== "undefined" && App.showFlashMessage) {
-              App.showFlashMessage(errorMsg, "danger");
-            } else {
-              alert(errorMsg);
-            }
+            showStyledNotification(errorMsg, "danger");
           }
         } catch (error) {
           console.error("Failed to reject user:", error);
           const errorMsg = "An error occurred while rejecting user";
-          if (typeof App !== "undefined" && App.showFlashMessage) {
-            App.showFlashMessage(errorMsg, "danger");
-          } else {
-            alert(errorMsg);
-          }
+          showStyledNotification(errorMsg, "danger");
         }
+      }
+
+      // Styled notification system
+      function showStyledNotification(message, type = "info") {
+        // Use App.showFlashMessage if available, otherwise create custom notification
+        if (typeof App !== "undefined" && App.showFlashMessage) {
+          App.showFlashMessage(message, type);
+        } else {
+          createCustomNotification(message, type);
+        }
+      }
+
+      // Custom notification creation
+      function createCustomNotification(message, type = "info") {
+        const notification = document.createElement("div");
+        notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = `
+          top: 20px;
+          right: 20px;
+          z-index: 9999;
+          min-width: 300px;
+          max-width: 400px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          border: none;
+          border-radius: 8px;
+          animation: slideInRight 0.3s ease-out;
+        `;
+
+        const icon = getNotificationIcon(type);
+        const iconClass = getNotificationColor(type);
+
+        notification.innerHTML = `
+          <div class="d-flex align-items-center">
+            <i class="bi ${icon} text-${iconClass} me-2"></i>
+            <span class="flex-grow-1">${message}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        `;
+
+        document.body.appendChild(notification);
+
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.style.animation = "slideOutRight 0.3s ease-out";
+            setTimeout(() => {
+              if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+              }
+            }, 300);
+          }
+        }, 5000);
+      }
+
+      // Styled confirmation dialog
+      function showStyledConfirmDialog(title, message, type = "info") {
+        return new Promise((resolve) => {
+          // Create modal backdrop
+          const backdrop = document.createElement("div");
+          backdrop.className = "modal-backdrop fade show";
+          backdrop.style.zIndex = "9998";
+          document.body.appendChild(backdrop);
+
+          // Create modal
+          const modal = document.createElement("div");
+          modal.className = "modal fade show";
+          modal.style.cssText = `
+            display: block;
+            z-index: 9999;
+          `;
+
+          const icon = getNotificationIcon(type);
+          const iconClass = getNotificationColor(type);
+
+          modal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                  <div class="d-flex align-items-center">
+                    <i class="bi ${icon} text-${iconClass} fs-4 me-2"></i>
+                    <h5 class="modal-title mb-0">${title}</h5>
+                  </div>
+                  <button type="button" class="btn-close" onclick="closeConfirmDialog()"></button>
+                </div>
+                <div class="modal-body pt-2">
+                  <p class="mb-0">${message}</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                  <button type="button" class="btn btn-secondary" onclick="closeConfirmDialog()">
+                    Cancel
+                  </button>
+                  <button type="button" class="btn btn-${type}" onclick="confirmAction()">
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.body.appendChild(modal);
+
+          // Add animation styles
+          const style = document.createElement("style");
+          style.textContent = `
+            @keyframes slideInRight {
+              from { transform: translateX(100%); opacity: 0; }
+              to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+              from { transform: translateX(0); opacity: 1; }
+              to { transform: translateX(100%); opacity: 0; }
+            }
+          `;
+          document.head.appendChild(style);
+
+          // Global functions for modal actions
+          window.closeConfirmDialog = function() {
+            document.body.removeChild(modal);
+            document.body.removeChild(backdrop);
+            resolve(false);
+          };
+
+          window.confirmAction = function() {
+            document.body.removeChild(modal);
+            document.body.removeChild(backdrop);
+            resolve(true);
+          };
+        });
+      }
+
+      // Remove specific notification from dropdown
+      function removeNotificationFromDropdown(userId, type) {
+        const container = document.getElementById("notifications-list");
+        if (!container) return;
+
+        // Find notification items that match the user and type
+        const notificationItems = container.querySelectorAll(".notification-item");
+        notificationItems.forEach((item) => {
+          // Check if this notification is for the specific user and type
+          const approveButton = item.querySelector(`button[onclick*="approveUserFromDropdown('${userId}'"]`);
+          const rejectButton = item.querySelector(`button[onclick*="rejectUserFromDropdown('${userId}'"]`);
+          
+          if (approveButton || rejectButton) {
+            // Add fade-out animation
+            item.style.transition = "opacity 0.3s ease-out, transform 0.3s ease-out";
+            item.style.opacity = "0";
+            item.style.transform = "translateX(-100%)";
+            
+            // Remove after animation
+            setTimeout(() => {
+              if (item.parentNode) {
+                item.parentNode.removeChild(item);
+              }
+              
+              // Check if no notifications left
+              const remainingItems = container.querySelectorAll(".notification-item");
+              if (remainingItems.length === 0) {
+                container.innerHTML = `
+                  <div class="text-center text-muted py-3">
+                    <i class="bi bi-bell-slash fs-4"></i>
+                    <p class="mb-0">No unread notifications</p>
+                  </div>
+                `;
+              }
+            }, 300);
+          }
+        });
       }
 
       // Helper functions for dropdown action buttons
@@ -1565,12 +1724,45 @@
         console.log(`🍞 Approving user from toast: ${userId} (${userEmail})`);
         // Call the global approve function
         approveUser(userId);
+        
+        // Remove the toast notification immediately
+        removeToastNotification(userId, userEmail);
       }
 
       function rejectUserFromToast(userId, userEmail) {
         console.log(`🍞 Rejecting user from toast: ${userId} (${userEmail})`);
         // Call the global reject function
         rejectUser(userId);
+        
+        // Remove the toast notification immediately
+        removeToastNotification(userId, userEmail);
+      }
+
+      // Remove toast notification
+      function removeToastNotification(userId, userEmail) {
+        const toastContainer = document.getElementById("toast-container");
+        if (!toastContainer) return;
+
+        // Find toast notifications that match the user
+        const toasts = toastContainer.querySelectorAll(".custom-toast");
+        toasts.forEach((toast) => {
+          const approveButton = toast.querySelector(`button[onclick*="approveUserFromToast('${userId}'"]`);
+          const rejectButton = toast.querySelector(`button[onclick*="rejectUserFromToast('${userId}'"]`);
+          
+          if (approveButton || rejectButton) {
+            // Add fade-out animation
+            toast.style.transition = "opacity 0.3s ease-out, transform 0.3s ease-out";
+            toast.style.opacity = "0";
+            toast.style.transform = "translateX(100%)";
+            
+            // Remove after animation
+            setTimeout(() => {
+              if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+              }
+            }, 300);
+          }
+        });
       }
 
       function viewUser(userId) {

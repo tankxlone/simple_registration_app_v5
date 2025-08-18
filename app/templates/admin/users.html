@@ -625,8 +625,19 @@ block content %}
 
   async function approveUser(userId) {
     try {
-      // Confirm the action
-      if (!confirm("Are you sure you want to approve this user?")) {
+      // Use styled confirmation dialog if available
+      let confirmed = false;
+      if (typeof showStyledConfirmDialog === "function") {
+        confirmed = await showStyledConfirmDialog(
+          "Approve User",
+          "Are you sure you want to approve this user?",
+          "success"
+        );
+      } else {
+        confirmed = confirm("Are you sure you want to approve this user?");
+      }
+
+      if (!confirmed) {
         return;
       }
 
@@ -639,8 +650,13 @@ block content %}
       });
 
       if (response.ok) {
-        App.showFlashMessage("User approved successfully!", "success");
-        
+        // Use styled notification if available
+        if (typeof showStyledNotification === "function") {
+          showStyledNotification("User approved successfully!", "success");
+        } else {
+          App.showFlashMessage("User approved successfully!", "success");
+        }
+
         // Only reload users if we're on the users page
         if (typeof loadUsers === "function") {
           loadUsers(currentPage);
@@ -653,18 +669,39 @@ block content %}
         }
       } else {
         const data = await response.json();
-        App.showFlashMessage(data.error || "Failed to approve user", "danger");
+        const errorMsg = data.error || "Failed to approve user";
+        if (typeof showStyledNotification === "function") {
+          showStyledNotification(errorMsg, "danger");
+        } else {
+          App.showFlashMessage(errorMsg, "danger");
+        }
       }
     } catch (error) {
       console.error("Failed to approve user:", error);
-      App.showFlashMessage("An error occurred while approving user", "danger");
+      const errorMsg = "An error occurred while approving user";
+      if (typeof showStyledNotification === "function") {
+        showStyledNotification(errorMsg, "danger");
+      } else {
+        App.showFlashMessage(errorMsg, "danger");
+      }
     }
   }
 
   async function rejectUser(userId) {
     try {
-      // Confirm the action
-      if (!confirm("Are you sure you want to reject this user?")) {
+      // Use styled confirmation dialog if available
+      let confirmed = false;
+      if (typeof showStyledConfirmDialog === "function") {
+        confirmed = await showStyledConfirmDialog(
+          "Reject User",
+          "Are you sure you want to reject this user?",
+          "danger"
+        );
+      } else {
+        confirmed = confirm("Are you sure you want to reject this user?");
+      }
+
+      if (!confirmed) {
         return;
       }
 
@@ -677,13 +714,18 @@ block content %}
       });
 
       if (response.ok) {
-        App.showFlashMessage("User rejected successfully!", "success");
-        
+        // Use styled notification if available
+        if (typeof showStyledNotification === "function") {
+          showStyledNotification("User rejected successfully!", "success");
+        } else {
+          App.showFlashMessage("User rejected successfully!", "success");
+        }
+
         // Only reload users if we're on the users page
         if (typeof loadUsers === "function") {
           loadUsers(currentPage);
         }
-        
+
         // Refresh notification dropdown to update action buttons
         if (typeof window.loadNotifications === "function") {
           console.log("🔄 Refreshing notifications after user rejection...");
@@ -691,11 +733,21 @@ block content %}
         }
       } else {
         const data = await response.json();
-        App.showFlashMessage(data.error || "Failed to reject user", "danger");
+        const errorMsg = data.error || "Failed to reject user";
+        if (typeof showStyledNotification === "function") {
+          showStyledNotification(errorMsg, "danger");
+        } else {
+          App.showFlashMessage(errorMsg, "danger");
+        }
       }
     } catch (error) {
       console.error("Failed to reject user:", error);
-      App.showFlashMessage("An error occurred while rejecting user", "danger");
+      const errorMsg = "An error occurred while rejecting user";
+      if (typeof showStyledNotification === "function") {
+        showStyledNotification(errorMsg, "danger");
+      } else {
+        App.showFlashMessage(errorMsg, "danger");
+      }
     }
   }
 
