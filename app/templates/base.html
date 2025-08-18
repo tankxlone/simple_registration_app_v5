@@ -971,9 +971,14 @@
             `;
           }
 
+          // Add read status indicator
+          const readIndicator = notification.is_read 
+            ? '<span class="badge bg-success ms-2" style="font-size: 0.7em;"><i class="bi bi-check-circle"></i> Read</span>'
+            : '';
+
           html += `
-                    <div class="notification-item ${unreadClass}">
-                        <div class="notification-message">
+                    <div class="notification-item ${unreadClass}" style="${notification.is_read ? 'opacity: 0.8;' : ''}">
+                        <div class="notification-message" style="${notification.is_read ? 'opacity: 0.7;' : ''}">
                             <span class="badge bg-${getNotificationColor(
                               notification.type
                             )} me-2" style="font-size: 0.7em;">
@@ -990,6 +995,7 @@
                             <span class="notification-bell-time" data-timestamp="${
                               notification.created_at
                             }">${timestamp}</span>
+                            ${readIndicator}
                         </div>
                         ${actionButtons}
                         <div class="notification-click-area" onclick="markNotificationRead('${
@@ -1347,12 +1353,47 @@
           );
 
           if (response.ok) {
-            // Reload notifications to update the display
-            loadNotifications();
+            // Update the specific notification item's appearance immediately
+            updateNotificationItemReadStatus(notificationId);
+            
+            // Update badge count
             loadNotificationCount();
+            
+            // Reload notifications to ensure consistency
+            loadNotifications();
           }
         } catch (error) {
           console.error("Failed to mark notification as read:", error);
+        }
+      }
+
+      // Update notification item's read status visually
+      function updateNotificationItemReadStatus(notificationId) {
+        const container = document.getElementById("notifications-list");
+        if (!container) return;
+
+        // Find the specific notification item
+        const notificationItem = container.querySelector(`[onclick*="markNotificationRead('${notificationId}')"]`);
+        if (notificationItem) {
+          // Remove unread styling
+          notificationItem.classList.remove("unread");
+          
+          // Update the notification item's appearance
+          const notificationMessage = notificationItem.querySelector(".notification-message");
+          if (notificationMessage) {
+            // Add a subtle visual indicator that it's been read
+            notificationMessage.style.opacity = "0.7";
+          }
+          
+          // Add a small checkmark or "read" indicator
+          const meta = notificationItem.querySelector(".notification-meta");
+          if (meta) {
+            const readIndicator = document.createElement("span");
+            readIndicator.className = "badge bg-success ms-2";
+            readIndicator.style.fontSize = "0.7em";
+            readIndicator.innerHTML = '<i class="bi bi-check-circle"></i> Read';
+            meta.appendChild(readIndicator);
+          }
         }
       }
 
@@ -1367,13 +1408,52 @@
           );
 
           if (response.ok) {
-            // Reload notifications to update the display
-            loadNotifications();
+            // Update all notification items' appearance immediately
+            updateAllNotificationItemsReadStatus();
+            
+            // Update badge count
             loadNotificationCount();
+            
+            // Reload notifications to ensure consistency
+            loadNotifications();
           }
         } catch (error) {
           console.error("Failed to mark all notifications as read:", error);
         }
+      }
+
+      // Update all notification items' read status visually
+      function updateAllNotificationItemsReadStatus() {
+        const container = document.getElementById("notifications-list");
+        if (!container) return;
+
+        // Find all notification items
+        const notificationItems = container.querySelectorAll(".notification-item");
+        notificationItems.forEach((item) => {
+          // Remove unread styling
+          item.classList.remove("unread");
+          
+          // Update the notification item's appearance
+          const notificationMessage = item.querySelector(".notification-message");
+          if (notificationMessage) {
+            // Add a subtle visual indicator that it's been read
+            notificationMessage.style.opacity = "0.7";
+          }
+          
+          // Add a small checkmark or "read" indicator
+          const meta = item.querySelector(".notification-meta");
+          if (meta) {
+            // Check if read indicator already exists
+            const existingIndicator = meta.querySelector(".badge.bg-success");
+            if (!existingIndicator) {
+              const readIndicator = document.createElement("span");
+              readIndicator.className = "badge bg-success ms-2";
+              readIndicator.style.fontSize = "0.7em";
+              readIndicator.innerHTML = '<i class="bi bi-check-circle"></i> Read';
+              meta.appendChild(readIndicator);
+            }
+          }
+        });
       }
 
       function updateBellTimestamps() {
