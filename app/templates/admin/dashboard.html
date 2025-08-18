@@ -626,6 +626,9 @@ endblock %} {% block content %}
       );
 
       if (response.ok) {
+        // Immediately update the visual state of the specific notification
+        updateDashboardNotificationReadStatus(notificationId);
+        
         // Reload notifications to update the display
         loadNotificationsSimple();
 
@@ -637,6 +640,41 @@ endblock %} {% block content %}
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
     }
+  }
+
+  // Update dashboard notification read status immediately
+  function updateDashboardNotificationReadStatus(notificationId) {
+    // Find the specific notification item in the dashboard
+    const notificationItems = document.querySelectorAll(".list-group-item");
+    notificationItems.forEach((item) => {
+      const markReadButton = item.querySelector(`button[onclick*="markNotificationRead('${notificationId}')"]`);
+      if (markReadButton) {
+        // Remove the "Mark Read" button immediately
+        markReadButton.remove();
+        
+        // Update the read icon
+        const readIcon = item.querySelector(".bi-circle");
+        if (readIcon) {
+          readIcon.className = "bi bi-check-circle-fill text-success me-2";
+        }
+        
+        // Remove unread styling
+        item.classList.remove("unread");
+        
+        // Add subtle visual indication that it's been read
+        item.style.opacity = "0.8";
+        
+        // Add a small "Read" indicator
+        const metaDiv = item.querySelector(".d-flex.align-items-center.text-muted.small");
+        if (metaDiv) {
+          const readIndicator = document.createElement("span");
+          readIndicator.className = "badge bg-success ms-2";
+          readIndicator.style.fontSize = "0.7em";
+          readIndicator.innerHTML = '<i class="bi bi-check-circle"></i> Read';
+          metaDiv.appendChild(readIndicator);
+        }
+      }
+    });
   }
 
   async function markAllRead() {
