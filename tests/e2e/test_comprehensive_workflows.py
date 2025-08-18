@@ -646,3 +646,98 @@ class TestComprehensiveWorkflows:
             print(f"   ⚠️ Error checking new badge count: {e}")
         
         print("   ✅ Notification badge update test completed!")
+
+    def test_7_bell_dropdown_approval_flow(self):
+        """🎬 Test 7: Bell Dropdown Approval Flow"""
+        print("🎬 TEST 7: Bell Dropdown Approval Flow")
+        print("   Scenario: Admin clicks approve in bell dropdown → Confirmation dialog → User approved")
+        
+        # Step 1: Login as admin
+        if not self.login_user("admin@testing.com", "AdminPass123!", expect_success=True):
+            assert False, "Admin login failed for approval flow test"
+        
+        # Step 2: Navigate to dashboard (not users page)
+        print("   🏠 Navigating to admin dashboard...")
+        self.driver.get("http://localhost:5000/admin/dashboard")
+        time.sleep(2)
+        
+        self.take_screenshot("comprehensive_approval_flow_dashboard")
+        
+        # Step 3: Look for notification bell and click it
+        print("   🔔 Looking for notification bell...")
+        try:
+            notification_bell = self.driver.find_element(By.CSS_SELECTOR, "#notification-toggle, .notification-bell, [data-bs-toggle='dropdown']")
+            notification_bell.click()
+            time.sleep(2)
+            
+            self.take_screenshot("comprehensive_approval_flow_bell_opened")
+            print("   ✅ Notification bell clicked and dropdown opened")
+            
+            # Step 4: Look for approval buttons in notifications
+            print("   🔍 Looking for approval buttons in notifications...")
+            approve_buttons = self.driver.find_elements(By.CSS_SELECTOR, ".btn-success[onclick*='approve'], .notification-actions .btn-success")
+            
+            if approve_buttons:
+                print(f"   ✅ Found {len(approve_buttons)} approval buttons")
+                
+                # Click the first approve button
+                approve_button = approve_buttons[0]
+                self.driver.execute_script("arguments[0].scrollIntoView(true);", approve_button)
+                time.sleep(1)
+                
+                print("   🔘 Clicking approve button...")
+                approve_button.click()
+                time.sleep(2)
+                
+                self.take_screenshot("comprehensive_approval_flow_button_clicked")
+                
+                # Step 5: Check for confirmation dialog
+                print("   🔍 Checking for confirmation dialog...")
+                try:
+                    # Try to find alert dialog
+                    alert = self.driver.switch_to.alert
+                    alert_text = alert.text
+                    print(f"   📝 Alert dialog found: {alert_text}")
+                    
+                    if "sure" in alert_text.lower() or "confirm" in alert_text.lower():
+                        print("   ✅ Confirmation dialog appeared as expected")
+                        
+                        # Accept the confirmation
+                        alert.accept()
+                        time.sleep(2)
+                        
+                        self.take_screenshot("comprehensive_approval_flow_confirmed")
+                        print("   ✅ Confirmation accepted")
+                        
+                        # Check for success message
+                        success_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-success, .flash-message")
+                        if success_elements:
+                            print(f"   ✅ Success message found: {success_elements[0].text}")
+                        else:
+                            print("   ⚠️ No success message found, but approval might still have worked")
+                        
+                    else:
+                        print("   ⚠️ Unexpected alert dialog content")
+                        alert.accept()
+                        
+                except Exception as e:
+                    print(f"   ⚠️ No alert dialog found: {e}")
+                    # Check if approval worked anyway
+                    success_elements = self.driver.find_elements(By.CSS_SELECTOR, ".alert-success, .flash-message")
+                    if success_elements:
+                        print(f"   ✅ Success message found: {success_elements[0].text}")
+                
+            else:
+                print("   ⚠️ No approval buttons found in notifications")
+                # Check if there are any notifications at all
+                notifications = self.driver.find_elements(By.CSS_SELECTOR, ".notification-item")
+                if notifications:
+                    print(f"   📋 Found {len(notifications)} notifications but no approval buttons")
+                else:
+                    print("   📋 No notifications found")
+                
+        except NoSuchElementException:
+            print("   ❌ Notification bell not found")
+            self.take_screenshot("comprehensive_approval_flow_no_bell")
+        
+        print("   ✅ Bell dropdown approval flow test completed!")

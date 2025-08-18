@@ -1057,30 +1057,123 @@
       window.getNotificationIcon = getNotificationIcon;
       window.markNotificationRead = markNotificationRead;
 
+      // Global approval functions for bell dropdown
+      async function approveUser(userId) {
+        try {
+          // Confirm the action
+          if (!confirm("Are you sure you want to approve this user?")) {
+            return;
+          }
+
+          const response = await fetch(`/admin/users/${userId}/approve`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            // Show success message
+            if (typeof App !== "undefined" && App.showFlashMessage) {
+              App.showFlashMessage("User approved successfully!", "success");
+            } else {
+              alert("User approved successfully!");
+            }
+
+            // Refresh notification dropdown to update action buttons
+            if (typeof window.loadNotifications === "function") {
+              console.log("🔄 Refreshing notifications after user approval...");
+              window.loadNotifications();
+            }
+          } else {
+            const data = await response.json();
+            const errorMsg = data.error || "Failed to approve user";
+            if (typeof App !== "undefined" && App.showFlashMessage) {
+              App.showFlashMessage(errorMsg, "danger");
+            } else {
+              alert(errorMsg);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to approve user:", error);
+          const errorMsg = "An error occurred while approving user";
+          if (typeof App !== "undefined" && App.showFlashMessage) {
+            App.showFlashMessage(errorMsg, "danger");
+          } else {
+            alert(errorMsg);
+          }
+        }
+      }
+
+      async function rejectUser(userId) {
+        try {
+          // Confirm the action
+          if (!confirm("Are you sure you want to reject this user?")) {
+            return;
+          }
+
+          const response = await fetch(`/admin/users/${userId}/reject`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            // Show success message
+            if (typeof App !== "undefined" && App.showFlashMessage) {
+              App.showFlashMessage("User rejected successfully!", "success");
+            } else {
+              alert("User rejected successfully!");
+            }
+
+            // Refresh notification dropdown to update action buttons
+            if (typeof window.loadNotifications === "function") {
+              console.log(
+                "🔄 Refreshing notifications after user rejection..."
+              );
+              window.loadNotifications();
+            }
+          } else {
+            const data = await response.json();
+            const errorMsg = data.error || "Failed to reject user";
+            if (typeof App !== "undefined" && App.showFlashMessage) {
+              App.showFlashMessage(errorMsg, "danger");
+            } else {
+              alert(errorMsg);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to reject user:", error);
+          const errorMsg = "An error occurred while rejecting user";
+          if (typeof App !== "undefined" && App.showFlashMessage) {
+            App.showFlashMessage(errorMsg, "danger");
+          } else {
+            alert(errorMsg);
+          }
+        }
+      }
+
       // Helper functions for dropdown action buttons
       function approveUserFromDropdown(userId, userEmail) {
         console.log(
           `🔔 Approving user from dropdown: ${userId} (${userEmail})`
         );
-        if (typeof approveUser === "function") {
-          approveUser(userId);
-        } else {
-          window.location.href = "/admin/users";
-        }
+        approveUser(userId);
       }
 
       function rejectUserFromDropdown(userId, userEmail) {
         console.log(
           `🔔 Rejecting user from dropdown: ${userId} (${userEmail})`
         );
-        if (typeof rejectUser === "function") {
-          rejectUser(userId);
-        } else {
-          window.location.href = "/admin/users";
-        }
+        rejectUser(userId);
       }
 
       // Make these functions globally available
+      window.approveUser = approveUser;
+      window.rejectUser = rejectUser;
       window.approveUserFromDropdown = approveUserFromDropdown;
       window.rejectUserFromDropdown = rejectUserFromDropdown;
 
@@ -1470,24 +1563,14 @@
       // Action button functions for toast notifications
       function approveUserFromToast(userId, userEmail) {
         console.log(`🍞 Approving user from toast: ${userId} (${userEmail})`);
-        // Call the existing approve function
-        if (typeof approveUser === "function") {
-          approveUser(userId);
-        } else {
-          // Fallback: redirect to users page
-          window.location.href = "/admin/users";
-        }
+        // Call the global approve function
+        approveUser(userId);
       }
 
       function rejectUserFromToast(userId, userEmail) {
         console.log(`🍞 Rejecting user from toast: ${userId} (${userEmail})`);
-        // Call the existing reject function
-        if (typeof rejectUser === "function") {
-          rejectUser(userId);
-        } else {
-          // Fallback: redirect to users page
-          window.location.href = "/admin/users";
-        }
+        // Call the global reject function
+        rejectUser(userId);
       }
 
       function viewUser(userId) {

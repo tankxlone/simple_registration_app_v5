@@ -640,7 +640,11 @@ block content %}
 
       if (response.ok) {
         App.showFlashMessage("User approved successfully!", "success");
-        loadUsers(currentPage);
+        
+        // Only reload users if we're on the users page
+        if (typeof loadUsers === "function") {
+          loadUsers(currentPage);
+        }
 
         // Refresh notification dropdown to update action buttons
         if (typeof window.loadNotifications === "function") {
@@ -674,7 +678,11 @@ block content %}
 
       if (response.ok) {
         App.showFlashMessage("User rejected successfully!", "success");
-        loadUsers(currentPage);
+        
+        // Only reload users if we're on the users page
+        if (typeof loadUsers === "function") {
+          loadUsers(currentPage);
+        }
         
         // Refresh notification dropdown to update action buttons
         if (typeof window.loadNotifications === "function") {
@@ -690,5 +698,9 @@ block content %}
       App.showFlashMessage("An error occurred while rejecting user", "danger");
     }
   }
+
+  // Make functions globally available for bell dropdown
+  window.approveUser = approveUser;
+  window.rejectUser = rejectUser;
 </script>
 {% endblock %}
