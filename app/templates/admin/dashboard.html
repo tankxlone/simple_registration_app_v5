@@ -406,8 +406,8 @@ endblock %} {% block content %}
         item.sentiment === "positive"
           ? "success"
           : item.sentiment === "negative"
-            ? "danger"
-            : "warning";
+          ? "danger"
+          : "warning";
       html += `
         <div class="list-group-item border-0 px-0 py-3">
           <div class="d-flex align-items-start">
@@ -505,8 +505,8 @@ endblock %} {% block content %}
             <div class="alert alert-success border-0 mb-4">
               <i class="bi bi-info-circle me-2"></i>
               Found ${data.notifications.length} notifications (${
-                data.unread_count || 0
-              } unread)
+            data.unread_count || 0
+          } unread)
             </div>
           `;
 
@@ -622,15 +622,12 @@ endblock %} {% block content %}
         {
           method: "POST",
           credentials: "include",
-        },
+        }
       );
 
       if (response.ok) {
         // Immediately update the visual state of the specific notification
         updateDashboardNotificationReadStatus(notificationId);
-        
-        // Reload notifications to update the display
-        loadNotificationsSimple();
 
         // Refresh notification bell dropdown
         if (typeof window.loadNotifications === "function") {
@@ -647,25 +644,29 @@ endblock %} {% block content %}
     // Find the specific notification item in the dashboard
     const notificationItems = document.querySelectorAll(".list-group-item");
     notificationItems.forEach((item) => {
-      const markReadButton = item.querySelector(`button[onclick*="markNotificationRead('${notificationId}')"]`);
+      const markReadButton = item.querySelector(
+        `button[onclick*="markNotificationRead('${notificationId}')"]`
+      );
       if (markReadButton) {
         // Remove the "Mark Read" button immediately
         markReadButton.remove();
-        
+
         // Update the read icon
         const readIcon = item.querySelector(".bi-circle");
         if (readIcon) {
           readIcon.className = "bi bi-check-circle-fill text-success me-2";
         }
-        
+
         // Remove unread styling
         item.classList.remove("unread");
-        
+
         // Add subtle visual indication that it's been read
         item.style.opacity = "0.8";
-        
+
         // Add a small "Read" indicator
-        const metaDiv = item.querySelector(".d-flex.align-items-center.text-muted.small");
+        const metaDiv = item.querySelector(
+          ".d-flex.align-items-center.text-muted.small"
+        );
         if (metaDiv) {
           const readIndicator = document.createElement("span");
           readIndicator.className = "badge bg-success ms-2";
